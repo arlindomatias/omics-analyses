@@ -178,33 +178,43 @@ rule report:
         paper="""
 Moschella F, Valentini M, Aricò E, Macchia I, Sestili P, D'Urso MT, Alessandri C, Belardelli F, Proietti E.
 *Unraveling cancer chemoimmunotherapy mechanisms by gene and protein expression profiling of responses to
-cyclophosphamide.* Cancer Res 71 (2011) 3528–39,
+cyclophosphamide.* Cancer Res 2011, 71:3528-39,
 [doi:10.1158/0008-5472.CAN-10-4523](https://doi.org/10.1158/0008-5472.CAN-10-4523), PMID 21444678.
 """,
         design="""
-Peripheral blood leukocytes (PBL) of **DBA/2 mice**, untreated or 1, 2 and 5 days after a single
-intraperitoneal dose of **cyclophosphamide (CTX, 83 mg/kg)**. The paper profiled bone marrow, spleen and blood
-of tumour-bearing mice; this series (part of SuperSeries GSE27440) is the blood part.
+| Item | Value |
+|---|---|
+| Sample | Peripheral blood leukocytes, PBL, of **DBA/2 mice** |
+| Treatment | One intraperitoneal dose of **cyclophosphamide, CTX, 83 mg/kg** |
+| Time points | Untreated, and 1, 2 and 5 days after the dose |
+| Array | **Two-colour spotted oligonucleotide array**, MICROCRIBI Mouse 13K, Operon v1.1, GPL13209 |
+| Channels | Sample in Cy5, red. Reference in Cy3, green |
+| **Common reference** | A pool of untreated bone-marrow RNA |
+| Scan | GenePix 4200A, quantified with GenePix Pro 6.0 |
 
-Each mouse was hybridized on one **two-colour spotted oligonucleotide array** (MICROCRIBI Mouse 13K, Operon
-v1.1; GPL13209) against a **common reference** (a pool of untreated bone-marrow RNA): sample in Cy5 (red),
-reference in Cy3 (green), scanned on a GenePix 4200A and quantified with GenePix Pro 6.0. Every probe is
-printed **twice** on each slide (same block, 15 rows apart).
+* Each mouse was hybridized on one array.
+* Every probe is printed **twice** on each slide, in the same block and 15 rows apart.
+* The paper profiled bone marrow, spleen and blood of tumour-bearing mice.
+  This series is the blood part of SuperSeries GSE27440.
 """,
         geo_note="""
-GEO lists **30 samples**, but they are **15 slides**: each slide appears twice ("Technical Replicate 1" and
-"2", files `_a` and `_b`), and both GSMs carry the **same** `.gpr` file; their VALUE columns are the first and
-second spot of each probe. "Two replicates per array" in the GEO design means these duplicate spots, not
-separate hybridizations. Day 5 has 3 slides (replicate D2 is missing). Treating the 30 GSMs as independent
-samples would double the sample size and give false precision; here each slide is one array, and the duplicate
-spots enter the model through `duplicateCorrelation`.
+GEO lists **30 samples**, but they are **15 slides**. Here each slide is one array.
+
+* Each slide appears twice, as "Technical Replicate 1" and "2". The files are `_a` and `_b`.
+* Both GSMs carry the **same** `.gpr` file. Their VALUE columns are the two spots of each probe.
+* "Two replicates per array" in GEO means these duplicate spots. They are not separate hybridizations.
+* Treating the 30 GSMs as independent would double the sample size and give false precision.
+* The duplicate spots enter the model through `duplicateCorrelation`.
+* Day 5 has 3 slides. Replicate D2 is missing.
 """,
         paper_analysis="""
-The authors normalized each array with LOWESS on background-subtracted intensities in BRB-ArrayTools
-(log2 Cy5/Cy3, the GEO VALUE column) and reported genes modulated early and transiently by CTX: danger
-signals, pattern-recognition receptors, inflammatory mediators, growth factors, cytokines, chemokines and
-their receptors, and a T helper 17 (Th17)-related signature; they concluded that about **day 1** after CTX is
-the best time for adoptive immunotherapy.
+The authors concluded that about **day 1** after CTX is the best time for adoptive immunotherapy.
+
+* **Method:** LOWESS per array on background-subtracted intensities, in BRB-ArrayTools.
+  The GEO VALUE column is log2 Cy5/Cy3.
+* **Genes modulated early and transiently by CTX:** danger signals, pattern-recognition receptors,
+  inflammatory mediators, growth factors, cytokines, chemokines and their receptors.
+* They also reported a signature related to T helper 17, Th17, cells.
 """,
     conda:
         ENV_REPORT

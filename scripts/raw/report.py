@@ -39,17 +39,30 @@ r = Report(f"{cfg['data_subdir']}: from raw reads to a gene count table",
 r.kpis([
     (n, "samples"),
     (f"{qc['num_processed'].sum() / 1e6:,.0f} M", "read pairs processed"),
-    (f"{rate_min:.1f}–{rate_max:.1f}%", "Salmon mapping rate"),
+    (f"{rate_min:.1f} to {rate_max:.1f}%", "Salmon mapping rate"),
     (f"{len(mat):,}", "genes in the count table"),
     (f"{detected_all:,}", "genes with ≥ 10 counts in every sample"),
 ])
 
+# ---------------------------------------------------------------- summary
+r.h2("Summary")
+r.md(f"""
+* All {n} samples were quantified. Mapping rates are {rate_min:.1f} to {rate_max:.1f}%.
+* The count table has **{len(mat):,} genes**. {detected_all:,} have at least 10 counts in every sample.
+* No sample is a clear outlier. Correlations of log2 CPM are at least {off_diag.min().min():.3f}.
+""")
+
 # ---------------------------------------------------------------- design
 r.h2("Study design")
 r.md(f"""
-GEO **{cfg['data_subdir']}** (BioProject PRJNA1254109): hippocampus of 12-week-old female C57BL/6J mice,
-one month after AC-T chemotherapy (doxorubicin + cyclophosphamide, then paclitaxel) or saline.
-Paired-end RNA-seq on an Illumina NextSeq 2000.
+| Item | Value |
+|---|---|
+| Dataset | GEO **{cfg['data_subdir']}**, BioProject PRJNA1254109 |
+| Tissue | Hippocampus of 12-week-old female C57BL/6J mice |
+| Time point | One month after treatment |
+| AC-T | Doxorubicin and cyclophosphamide, then paclitaxel |
+| Control | Saline |
+| Sequencing | Paired-end RNA-seq, Illumina NextSeq 2000 |
 
 * **Saline**: {groups.get('Saline', 0)} mice.
 * **AC-T**: {groups.get('AC-T', 0)} mice.
@@ -58,94 +71,100 @@ This project stops at the count table. Differential expression is done in
 [`bulk_rna_seq_tximport`](../../bulk_rna_seq_tximport/reports/report.html).
 """)
 r.table(samples[["run", "sample", "condition", "mouse_id", "read_pairs"]]
-        .rename(columns={"read_pairs": "read pairs (ENA)"}), "Samples (`data/samples.tsv`).")
+        .rename(columns={"read_pairs": "read pairs (ENA)"}), "Samples. Source: `data/samples.tsv`.")
 
 r.h2("Pipeline")
 r.md(f"""
-1. **Download.** `.sra` files come from the NCBI mirror on AWS and are checked with `vdb-validate`.
+1. **Download.** `.sra` files come from the NCBI mirror on AWS. `vdb-validate` checks them.
    `fasterq-dump` writes temporary FASTQ files to a local SSD. They are deleted after FastQC and Salmon.
-2. **Read QC.** FastQC runs on each read, and MultiQC collects FastQC and Salmon
-   ([MultiQC report](multiqc_report.html)).
-3. **Reference.** GENCODE mouse **{cfg['gencode_release']}** transcriptome (GRCm39). The Salmon index uses
-   `-k 31 --gencode`, transcriptome only (no decoys).
-4. **Quantification.** `salmon quant -l A --gcBias --seqBias`. A sample fails if its mapping rate is below
-   {cfg['min_mapping_rate']}%. Every sample uses the same Salmon version and index.
-5. **Gene level.** tximport summarizes transcripts to genes and writes `counts_gene.tsv`, `tpm_gene.tsv`,
-   `counts_gene_lengthScaledTPM.tsv`, `length_gene.tsv` and `data/txi_gene.rds` (input of the DE project).
+2. **Read QC.** FastQC runs on each read. The [MultiQC report](multiqc_report.html) collects FastQC and Salmon.
+3. **Reference.** GENCODE mouse **{cfg['gencode_release']}** transcriptome, GRCm39.
+   The Salmon index uses `-k 31 --gencode`. It has the transcriptome only, without decoys.
+4. **Quantification.** `salmon quant -l A --gcBias --seqBias`.
+   A sample fails if its mapping rate is below {cfg['min_mapping_rate']}%.
+   Every sample uses the same Salmon version and index.
+5. **Gene level.** tximport summarizes transcripts to genes. It writes `counts_gene.tsv`, `tpm_gene.tsv`,
+   `counts_gene_lengthScaledTPM.tsv` and `length_gene.tsv`.
+   The DE project reads `data/txi_gene.rds`.
 
-Large files (SRA, reference, index, Salmon outputs) are stored under `$DATA/{cfg['data_subdir']}/`.
+Large files are stored under `$DATA/{cfg['data_subdir']}/`. They are SRA, reference, index and Salmon outputs.
 """)
 
 # ---------------------------------------------------------------- FastQC
-r.h2("Raw read quality (FastQC)")
+r.h2("Raw read quality with FastQC")
 fail = (fq_status.query("status == 'FAIL'").groupby("module").size()
         .reindex(fq_status["module"].unique()).fillna(0).astype(int))
 r.md("""
-FastQC flags compare each file with a generic genomic library. Several flags are expected for RNA-seq
-and do not mean the data are poor.
+FastQC compares each file with a generic genomic library.
+Several flags are expected for RNA-seq. They do not mean the data are poor.
 """)
 r.figure(os.path.join(P, "fastqc_module_status.png"),
-         "FastQC module status per sample and read (P = pass, W = warning, F = fail).")
+         "FastQC module status per sample and read. P = pass, W = warning, F = fail.")
 r.md(f"""
 * **Sequence duplication** fails in {fail.get('Sequence Duplication Levels', 0)} of {len(fq_status['run'].unique()) * 2}
-  files. This is expected in RNA-seq: highly expressed transcripts produce many identical reads.
-* **Per base sequence content** warns or fails at the read start. Random-hexamer priming causes this
-  bias at the first bases of every RNA-seq library.
+  files. This is expected in RNA-seq. Highly expressed transcripts produce many identical reads.
+* **Per base sequence content** warns or fails at the read start.
+  Random-hexamer priming causes this bias at the first bases of every RNA-seq library.
 * **Per tile sequence quality** fails in every file. NextSeq flow cells often trigger this module.
-* **Per base sequence quality** fails in {fail.get('Per base sequence quality', 0)} files. In the plot below,
-  mean quality stays above Q30 along the read and drops only at the last cycle of read 2. Salmon's selective
-  alignment is not affected by one low-quality base, so no trimming was applied.
+* **Per base sequence quality** fails in {fail.get('Per base sequence quality', 0)} files.
+  Mean quality stays above Q30 along the read in the plot below. It drops only at the last cycle of read 2.
+  One low-quality base does not affect the selective alignment of Salmon. No trimming was applied.
 * **GC content**, **N content** and **overrepresented sequences** fail mostly in read 2.
 """)
 r.h3("Base quality")
 r.figure(os.path.join(P, "fastqc_per_base_quality.png"),
-         "Mean Phred quality per position. The shaded band marks good quality (≥ 28). One line per sample.")
+         "Mean Phred quality per position. The shaded band marks good quality, ≥ 28. One line per sample.")
 r.h3("GC content")
 r.figure(os.path.join(P, "fastqc_gc_content.png"),
          "Distribution of mean GC content per read.")
 r.h3("Adapter, PolyG and PolyA content")
 r.md("""
-FastQC reports PolyG and PolyA tails in the same module as the sequencing adapters; they are shown separately
-here. The NextSeq 2000 uses two-colour chemistry, in which a cycle without signal is called as G, so PolyG marks
-reads whose signal was lost, not adapter sequence. Such reads are also consistent with the reads at 100% GC in the
-plot above. A read that is PolyG from its first cycle carries no transcript sequence.
+**PolyG marks reads whose signal was lost, not adapter sequence.**
+The NextSeq 2000 uses two-colour chemistry. A cycle without signal is called as G.
+
+* FastQC reports PolyG and PolyA in the adapter module. They are shown separately here.
+* Such reads are consistent with the reads at 100% GC in the plot above.
+* A read that is PolyG from its first cycle carries no transcript sequence.
 """)
 r.figure(os.path.join(P, "fastqc_adapter_content.png"),
-         "Cumulative share of reads with an adapter (highest adapter type), a PolyG or a PolyA sequence up to each "
-         "position, by read. Same vertical scale in all panels.")
+         "Cumulative share of reads with an adapter, PolyG or PolyA sequence up to each position, by read. "
+         "The adapter line uses the highest adapter type. All panels share the vertical scale.")
 
 # ---------------------------------------------------------------- Salmon
-r.h2("Quantification (Salmon)")
+r.h2("Quantification with Salmon")
 same_pairs = int((qc["num_processed"] == qc["read_pairs_ena"]).sum())
 r.md(f"""
-All samples were quantified with Salmon **{salmon_versions}**. The library type detected automatically was
-**{lib_types}** in every sample (stranded, read 1 from the reverse strand). Mapping rates ranged from
-**{rate_min:.1f}%** to **{rate_max:.1f}%**. The number of pairs Salmon processed matches the count
-reported by ENA in {"every sample" if same_pairs == n else f"{same_pairs} of {n} samples"}.
+* Mapping rates ranged from **{rate_min:.1f}%** to **{rate_max:.1f}%**.
+* All samples used Salmon **{salmon_versions}**.
+* The detected library type was **{lib_types}** in every sample.
+  It is stranded, with read 1 from the reverse strand.
+* The number of pairs processed matches the ENA count in {"every sample" if same_pairs == n else f"{same_pairs} of {n} samples"}.
 """)
 r.figure(os.path.join(P, "qc_reads_mapping.png"),
          "Read pairs per sample, split into pairs mapped by Salmon and pairs not mapped. Labels give the mapping rate.")
 r.table(qc[["run", "condition", "mouse_id", "read_pairs_ena", "num_processed", "num_mapped",
             "percent_mapped", "library_type", "compatible_fragment_ratio"]],
-        "Salmon QC (`results/qc_summary.tsv`).", digits=4)
+        "Salmon QC. Source: `results/qc_summary.tsv`.", digits=4)
 
 # ---------------------------------------------------------------- count table
 r.h2("Gene count table")
 pc = comp["Protein coding"]
 mt = comp["Mitochondrial"]
 r.md(f"""
-tximport gives **{len(mat):,} genes × {n} samples**. Of these, **{detected_all:,}** genes have at least 10
-counts in every sample.
+tximport gives **{len(mat):,} genes × {n} samples**.
+**{detected_all:,}** genes have at least 10 counts in every sample.
 """)
 r.h3("Read composition")
 r.figure(os.path.join(P, "count_composition.png"),
-         "Share of assigned reads by gene category (from GENCODE transcript biotypes; `mt-` genes are grouped as mitochondrial).")
+         "Share of assigned reads by gene category. Categories come from GENCODE transcript biotypes. "
+         "`mt-` genes are grouped as mitochondrial.")
 r.md(f"""
-Protein-coding genes take {pc.min():.0f}–{pc.max():.0f}% of the reads and mitochondrial genes
-{mt.min():.0f}–{mt.max():.0f}%. rRNA genes take at most {comp["rRNA"].max():.2f}% of the reads.
+* Protein-coding genes: {pc.min():.0f} to {pc.max():.0f}% of the reads.
+* Mitochondrial genes: {mt.min():.0f} to {mt.max():.0f}%.
+* rRNA genes: at most {comp["rRNA"].max():.2f}%.
 """)
 r.table(comp.round(2).reset_index().rename(columns={"index": "sample"}),
-        "Share of assigned reads (%) by gene category (`results/count_composition.tsv`).", collapsed=True)
+        "Share of assigned reads by gene category, in %. Source: `results/count_composition.tsv`.", collapsed=True)
 r.h3("Detected and most abundant genes")
 r.figure(os.path.join(P, "detected_genes.png"), "Genes with at least 10 counts per sample.", width="55%")
 r.figure(os.path.join(P, "top_expressed_genes.png"),
@@ -158,26 +177,34 @@ r.md(f"""
 """)
 r.h3("Sample similarity")
 r.figure(os.path.join(P, "sample_correlation.png"),
-         "Pearson correlation of log2 CPM between samples (genes with ≥ 10 counts in every sample).")
+         "Pearson correlation of log2 CPM between samples. Genes: ≥ 10 counts in every sample.")
 r.figure(os.path.join(P, "pca_logcpm.png"),
          "PCA of log2 CPM, 1,000 most variable genes. Labels are mouse IDs.", width="75%")
 r.md(f"""
 Correlation between samples ranges from **{off_diag.min().min():.3f}** to **{off_diag.max().max():.3f}**.
-No sample is a clear outlier. The PCA here is only an overview: the DE project repeats it on
-variance-stabilized counts after filtering.
+No sample is a clear outlier. The PCA here is only an overview.
+The DE project repeats it on variance-stabilized counts after filtering.
+""")
+
+# ---------------------------------------------------------------- limitations
+r.h2("Limitations")
+r.md("""
+* This report covers quality and quantification only. It does not test treatment effects.
+* The Salmon index has no decoys. Reads from outside the transcriptome were not modelled.
+* The PCA and correlations are descriptive.
 """)
 
 # ---------------------------------------------------------------- appendix
 r.appendix(
     outputs=[
-        ("results/counts_gene.tsv", "Estimated counts per gene (for DESeq2 use `data/txi_gene.rds`)"),
-        ("results/counts_gene_lengthScaledTPM.tsv", "Length-scaled TPM counts (edgeR/limma)"),
-        ("results/tpm_gene.tsv", "TPM per gene (not for DE)"),
+        ("results/counts_gene.tsv", "Estimated counts per gene. For DESeq2 use `data/txi_gene.rds`"),
+        ("results/counts_gene_lengthScaledTPM.tsv", "Length-scaled TPM counts, for edgeR or limma"),
+        ("results/tpm_gene.tsv", "TPM per gene, not for DE"),
         ("results/length_gene.tsv", "Effective gene lengths"),
         ("results/qc_summary.tsv", "Reads, mapping rate and library type per sample"),
         ("data/txi_gene.rds", "tximport object for `DESeqDataSetFromTximport`"),
         ("data/tx2gene.tsv", "Transcript → gene table from GENCODE"),
-        ("reports/multiqc_report.html", "MultiQC (FastQC + Salmon)"),
+        ("reports/multiqc_report.html", "MultiQC of FastQC and Salmon"),
     ],
     env_files=sorted(inp.envs),
     config_files=[inp.config],

@@ -234,55 +234,76 @@ rule report:
     params:
         title=f"{config['dataset']}: spatial transcriptomics of the paclitaxel-treated mouse brain",
         subtitle=config["title"],
+        summary="""
+* **Hippocampus:** PTX sections show more glial and fewer neuronal/synaptic transcripts.
+* **Hotspots:** hippocampal SenMayo and reactive-astrocyte hotspots appear in PTX. They are rare or absent in controls.
+* **All group differences are exploratory.** There are only two mice per group.
+""",
         design="""
-Coronal brain hemisections of p16-3MR mice treated with paclitaxel (**PTX**, 5 mg/kg/day, 2 cycles) or vehicle
-(**Ctrl**), collected 6 months after treatment (GEO [GSE325554](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE325554),
-10x Visium, Space Ranger 1.2.1). One section per mouse, **n = 2 per group**. The series also has PTX + ABT263
-and PTX + ganciclovir sections; they are **not** used: this analysis compares only chemotherapy and vehicle.
+| Item | Value |
+|---|---|
+| Tissue | Coronal brain hemisections of p16-3MR mice, 6 months after treatment |
+| **PTX** | Paclitaxel, 5 mg/kg/day, 2 cycles, **n = 2** |
+| **Ctrl** | Vehicle, **n = 2** |
+| Unit | One section per mouse |
+| Data | GEO [GSE325554](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE325554) |
+| Platform | 10x Visium, Space Ranger 1.2.1 |
+| **Not** used | PTX + ABT263 and PTX + ganciclovir sections |
+
+This analysis compares only chemotherapy and vehicle.
 """,
         notes="""
-> **Spatial, not pseudobulk.** Every step keeps the spot positions: anatomical domains are found on the tissue,
-> genes are tested for spatial patterns, the microenvironment of each spot defines niches, hotspots are local
-> clusters of high scores, and PTX vs Ctrl is compared spot by spot inside each domain. The sections are cut
-> at different levels and angles, so whole sections are never compared directly.
+> **Spatial, not pseudobulk.** Every step keeps the spot positions.
+>
+> * Anatomical domains are found on the tissue.
+> * Genes are tested for spatial patterns.
+> * The microenvironment of each spot defines niches.
+> * Hotspots are local clusters of high scores.
+> * PTX vs Ctrl is compared spot by spot inside each domain.
+>
+> The sections are cut at different levels and angles. Whole sections are never compared directly.
 """,
         pipeline="""
 1. **load**: reads the Space Ranger outputs of the Ctrl and PTX sections from `$DATA/GSE325554/GSE325554_RAW`.
 2. **qc**: spot and gene filters.
-3. **cluster**: normalization, highly variable genes, PCA + Harmony (section), Leiden clusters, UMAP and
-   anatomical domains from region markers.
-4. **spatial_stats**: Moran's I per section (spatially variable genes) and neighbourhood enrichment (squidpy).
-5. **gene_sets** / **signatures**: MSigDB mouse GMT files; cell-type, glial-reactivity and senescence scores.
+3. **cluster**: normalization, highly variable genes, PCA, Harmony by section, Leiden clusters and UMAP.
+   Region markers then define the anatomical domains.
+4. **spatial_stats**: Moran's I per section and neighbourhood enrichment, with squidpy.
+5. **gene_sets** and **signatures**: MSigDB mouse GMT files, then cell-type, glial-reactivity and senescence scores.
 6. **niches_hotspots**: microenvironment niches and Getis-Ord Gi\\* hotspots.
 7. **spatial_de**: spot-level DE inside each domain, with depth equalization and a consistency rule across mice.
-8. **enrichment**: GSEA preranked per domain (Hallmark, GO BP).
-9. **session_info** / **report**: package versions and this page.
+8. **enrichment**: preranked GSEA per domain, on Hallmark and GO BP.
+9. **session_info** and **report**: package versions and this page.
 
-The scripts are in `../../scripts/visium/`; dataset-specific values are in `config.yaml`.
+The scripts are in `../../scripts/visium/`. Dataset-specific values are in `config.yaml`.
 """,
         interpretation="""
-- **What is robust**: the anatomical structure (domains, spatially variable genes, cell-type maps) is recovered
-  in every section, and the Harmony-corrected spots of the two groups mix within domains.
-- **Hippocampus**: consistent DEGs point to more glial (astrocyte, microglia/complement) and fewer
-  neuronal/synaptic transcripts in PTX, and GSEA ranks synapse/dendrite terms lower in PTX. Senescence (SenMayo)
-  and reactive-astrocyte **hotspots** inside the hippocampus are seen in the PTX sections and are rare or absent in
-  the controls, and the niche dominated by reactive astrocytes and disease-associated microglia is more frequent in
-  the PTX sections. Together this suggests localized glial reactivity/senescence 6 months after paclitaxel, the
-  hypothesis behind the senolytic arms of the study.
-- **Oxidative phosphorylation** is higher in PTX in most domains. Mitochondrial and ribosomal genes were left out
-  of the test, but nuclear OXPHOS genes also follow tissue and RNA quality, which differs between sections; read
-  this as possibly technical.
-- **Thalamus, hypothalamus, cortex**: many DEGs, but these domains contain different nuclei/areas in each section
-  (different cutting levels), so part of the differences is anatomical, not treatment-related.
-- **Limitations**: n = 2 mice per group; spots are not independent replicates (the consistency rule only requires
-  agreement in all four section pairs, it is not a formal mixed model); spots mix several cells; one control
-  section (Ctrl1) is much shallower. Treat all group differences as exploratory, to be validated (e.g. smFISH,
-  immunostaining or more animals).
+- **The anatomical structure is robust.** Every section recovers the domains, spatially variable genes and cell-type maps.
+  After Harmony, the spots of the two groups mix within domains.
+- **Hippocampus: the data show a glial shift in PTX.**
+    - Consistent DEGs point to more glial transcripts, from astrocytes and microglia/complement.
+    - They also point to fewer neuronal/synaptic transcripts. GSEA ranks synapse/dendrite terms lower in PTX.
+    - SenMayo senescence and reactive-astrocyte **hotspots** are seen in the PTX sections.
+      They are rare or absent in the controls.
+    - One niche is dominated by reactive astrocytes and disease-associated microglia. It is more frequent in PTX.
+    - **Inference:** this suggests localized glial reactivity/senescence 6 months after paclitaxel.
+      That is the hypothesis behind the senolytic arms of the study.
+- **Oxidative phosphorylation is higher in PTX in most domains. Read this as possibly technical.**
+  Mitochondrial and ribosomal genes were left out of the test.
+  Nuclear OXPHOS genes also follow tissue and RNA quality, which differs between sections.
+- **Thalamus, hypothalamus and cortex have many DEGs. Part of the differences is anatomical.**
+  These domains hold different nuclei or areas in each section, because the cutting levels differ.
+- **Limitations. Treat all group differences as exploratory.**
+    - There are n = 2 mice per group.
+    - Spots are not independent replicates. The consistency rule only requires agreement in all four section pairs.
+      It is not a formal mixed model.
+    - Spots mix several cells.
+    - Control section Ctrl1 is much shallower.
+    - Validation is needed, for example smFISH, immunostaining or more animals.
 """,
         links="""
-**Related analysis.** The same sections were also analysed as a hippocampus pseudobulk with DESeq2 in the
-bulk RNA-seq repository:
-[GSE325554 pseudobulk report](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE325554/reports/report.html).
+**Related analysis.** The bulk RNA-seq folder analyses the same sections as a hippocampus pseudobulk with DESeq2.
+See the [GSE325554 pseudobulk report](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE325554/reports/report.html).
 """,
     conda: ENV_REPORT
     log: "logs/report.log"

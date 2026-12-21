@@ -98,38 +98,48 @@ rule report:
         title="Hippocampal proteome: ACT vs Sham",
         subtitle=config["title"],
         design="""
-Hippocampus of 4-month-old female C57BL/6 mice, about four weeks after ACT chemotherapy (doxorubicin +
-cyclophosphamide, then paclitaxel) or sham treatment. Label-free LC-MS/MS quantified with MaxQuant (iBAQ).
-Data from Table S1 of the supplementary file (`ijms-730741`) of McElroy et al. (2020),
-[*Int. J. Mol. Sci.* 21(5):1867](https://doi.org/10.3390/ijms21051867), PMID 32182883.
-The raw mass spectrometry files are in PRIDE
-([PXD017271](https://www.ebi.ac.uk/pride/archive/projects/PXD017271)); their intensities are not used here.
-Each sample was run on a gel (SDS-PAGE) and cut into 12 slices before the mass spectrometry.
+| Item | Value |
+|---|---|
+| Tissue | Hippocampus of 4-month-old female C57BL/6 mice |
+| Time point | About four weeks after treatment |
+| ACT | Doxorubicin and cyclophosphamide, then paclitaxel |
+| Sham | Sham treatment |
+| Method | Label-free LC-MS/MS, quantified with MaxQuant, iBAQ |
+| Gel | SDS-PAGE, 12 slices per sample, before the mass spectrometry |
 
-The hippocampal transcriptome in the same chemotherapy model (AC-T, GSE295281) is analysed in the companion
-[bulk RNA-seq report](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/bulk_rna_seq_tximport/reports/report.html).
+* **Source:** McElroy et al. 2020, [*Int. J. Mol. Sci.* 21(5):1867](https://doi.org/10.3390/ijms21051867), PMID 32182883.
+* **Data:** Table S1 of the supplementary file, `ijms-730741`.
+* **Raw files:** PRIDE, [PXD017271](https://www.ebi.ac.uk/pride/archive/projects/PXD017271).
+  Their intensities are not used here.
+
+**Related report:** the [bulk RNA-seq report](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/bulk_rna_seq_tximport/reports/report.html)
+covers the hippocampal transcriptome in the same chemotherapy model, AC-T, GSE295281.
 """,
         notes="""
-> **Independent re-analysis.** Only the raw iBAQ values are used. The authors' normalized values, statistics
-> and protein tables are not used or compared.
+> **Independent re-analysis.** Only the raw iBAQ values are used.
+> The authors' normalized values, statistics and protein tables are not used or compared.
 >
-> **Chemotherapy effect only.** The study also has MnBuOE and ACT-MnBuOE groups; they are excluded on purpose.
+> **Chemotherapy effect only.** The MnBuOE and ACT-MnBuOE groups are excluded on purpose.
 >
-> **Replicate pair as batch.** Replicates 1–2 were acquired on 10–14 November 2018 and replicates 3–4 on 15–19
-> November (dates in the raw files of PXD017271). The two pairs differ strongly in depth in both groups, so the pair is
-> a blocking factor in the model.
+> **Replicate pair as batch.** The pair is a blocking factor in the model.
+>
+> * Replicates 1 and 2 were acquired on 10 to 14 November 2018. Replicates 3 and 4 followed on 15 to 19 November.
+> * The dates come from the raw files of PXD017271.
+> * The two pairs differ strongly in depth, in both groups.
 """,
         pipeline="""
-1. **prepare** (`../scripts/proteomics/prepare.sh`): extracts annotation + raw iBAQ of the Sham and ACT samples from Table S1
-   into `data/processed.csv`.
-2. **kegg_annotation** (`../scripts/proteomics/kegg_annotation.sh`): downloads the KEGG gene-pathway tables once into `cache/kegg/`.
-3. **limma_analysis** (`../scripts/proteomics/ACT_mcelroy_limma_ijms730741.R`): filtering, normalization, limma on the observed
-   values, sensitivity models, check of protein mass, gene set test (camera), and the same analysis with permuted labels.
-4. **report** (`../scripts/proteomics/report.py`): this page.
+1. **prepare**, `../scripts/proteomics/prepare.sh`: extracts annotation and raw iBAQ of the Sham and ACT samples.
+   The source is Table S1 and the output is `data/processed.csv`.
+2. **kegg_annotation**, `../scripts/proteomics/kegg_annotation.sh`: downloads the KEGG gene-pathway tables once into `cache/kegg/`.
+3. **limma_analysis**, `../scripts/proteomics/ACT_mcelroy_limma_ijms730741.R`: filters, normalizes and tests.
+    * Main test: limma on the observed values.
+    * Checks: sensitivity models, protein mass and permuted labels.
+    * Gene sets: camera.
+4. **report**, `../scripts/proteomics/report.py`: this page.
 """,
         input_text="""
-Input is Table S1 of the supplementary file: one row per MaxQuant protein group, with raw iBAQ intensities
-per sample. A value of 0 means the protein was not quantified in that sample.
+The input is Table S1 of the supplementary file. Each row is one MaxQuant protein group.
+The values are raw iBAQ intensities per sample. 0 means the protein was not quantified in that sample.
 """,
     log:
         "logs/report.log",

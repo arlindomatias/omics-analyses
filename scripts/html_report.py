@@ -351,13 +351,12 @@ class Report:
         if envs:
             import pandas as pd
             env_dirs = ", ".join(sorted({f"`{os.path.dirname(os.path.normpath(f)) or '.'}/`" for f in env_files}))
-            self.table(pd.DataFrame(envs), f"Conda environments ({env_dirs}). Snakemake builds one per rule with `--use-conda`.")
+            self.table(pd.DataFrame(envs), f"Conda environments in {env_dirs}. Snakemake builds one per rule with `--use-conda`.")
 
         if snapshots is not None and len(snapshots):
             self.h3("Annotation snapshots")
-            self.table(snapshots, "Annotation resources and the date they were downloaded. Web services such as "
-                       "KEGG and STRING are live resources: a new download on another day can give slightly different enrichment "
-                       "results.")
+            self.table(snapshots, "Annotation resources and their download dates. KEGG and STRING are live "
+                       "resources. A later download can change the enrichment results slightly.")
 
         self.h3("Configuration")
         for f in config_files:

@@ -177,27 +177,38 @@ rule report:
         subtitle=config["title"],
         paper="""
 Ju Y, Baek DH, Choi GE, Jang A. *Exploring microRNA patterns as biomarkers of FOLFOX chemotherapy-induced
-peripheral neuropathy in patients with colorectal cancer.* BBA Mol Basis Dis 1870 (2024) 167209,
+peripheral neuropathy in patients with colorectal cancer.* BBA Mol Basis Dis 2024, 1870:167209,
 [doi:10.1016/j.bbadis.2024.167209](https://doi.org/10.1016/j.bbadis.2024.167209).
 """,
         design="""
-Plasma of **8 colorectal cancer patients** on FOLFOX (5-fluorouracil, leucovorin, oxaliplatin) at Pusan
-National University Hospital, each sampled **twice**: an *early* draw after 2–3 cycles and a *late* draw
-after 6–8 cycles. Small RNA-seq (NEBNext, NextSeq 550, 75 bp single-end); the authors deposited one raw count
-file per sample (2,588 mature miRNAs, miRBase). Chemotherapy-induced peripheral neuropathy (CIPN) was graded
-with NCI-CTCAE v4.03 at each draw.
+| Item | Value |
+|---|---|
+| Sample | Plasma of **8 colorectal cancer patients** at Pusan National University Hospital |
+| Treatment | FOLFOX: 5-fluorouracil, leucovorin and oxaliplatin |
+| *Early* draw | After 2 to 3 cycles |
+| *Late* draw | After 6 to 8 cycles |
+| Sequencing | Small RNA-seq, NEBNext, NextSeq 550, 75 bp single-end |
+| Data | One raw count file per sample, 2,588 mature miRNAs, miRBase |
+| Neuropathy | CIPN graded with NCI-CTCAE v4.03 at each draw |
 
-**There is no untreated control group**: every patient received FOLFOX. The analysis therefore asks how
-circulating miRNAs change *within the same patient* as exposure accumulates, and whether that change follows
-the worsening of neuropathy. Time on treatment, cumulative oxaliplatin dose and CIPN grade all increase
-together, so the late-vs-early effect cannot be attributed to any one of them (nor separated from disease
-course or other drugs).
+CIPN is chemotherapy-induced peripheral neuropathy.
+
+**There is no untreated control group.** Every patient received FOLFOX. The analysis asks two questions:
+
+* How do circulating miRNAs change *within the same patient* as exposure accumulates?
+* Does that change follow the worsening of neuropathy?
+
+Time on treatment, cumulative oxaliplatin dose and CIPN grade all increase together.
+The late-vs-early effect cannot be attributed to any one of them.
+It also cannot be separated from disease course or other drugs.
 """,
         paper_analysis="""
-The authors treated the early and late draws as **independent groups** (ExDEGA, unadjusted p < 0.05 and fold
-change > 2) and reported two miRNAs higher in the late draw, miR-222-3p and miR-3184-5p. In a separate
-qPCR cohort of 27 patients (12 with ≤3 and 15 with ≥6 cycles; no sequencing data) only miR-3184-5p differed
-(ROC AUC 0.78). They did not use the pairing and did not correct for the 2,588 tests.
+The authors reported two miRNAs higher in the late draw: miR-222-3p and miR-3184-5p.
+
+* **Groups:** they treated the early and late draws as **independent**. They did not use the pairing.
+* **Rule:** ExDEGA, unadjusted p < 0.05 and fold change > 2. They did not correct for the 2,588 tests.
+* **qPCR cohort:** 27 other patients, 12 with ≤ 3 cycles and 15 with ≥ 6 cycles. It has no sequencing data.
+  Only miR-3184-5p differed, with ROC AUC 0.78.
 """,
     conda:
         ENV_REPORT

@@ -35,8 +35,8 @@ groups:
   reference: early
   treatment: late
   descriptions:
-    early: "first draw, 2–3 FOLFOX cycles"
-    late: "second draw, 6–8 FOLFOX cycles"
+    early: "first draw, 2 to 3 FOLFOX cycles"
+    late: "second draw, 6 to 8 FOLFOX cycles"
   colors:
     early: "#3399FF"
     late: "#CC0000"

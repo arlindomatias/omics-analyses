@@ -322,17 +322,64 @@ rule report:
         html="reports/report.html",
     params:
         limitations="""
-- **Very small design.** Three vehicle (saline sham) and three doxorubicin-treated male mice (single 10 mg/kg injection); the doxorubicin + MitoQ arm is not used. With n = 3 per group, power is low: only large effects can reach FDR significance and "no change" is not supported for the other genes.
-- **Meningeal content differs between groups (audit AUD-14).** The "Sample composition QC" shows that a meningeal marker score separates the vehicle from the doxorubicin samples. Many of the down-regulated genes (e.g. collagens, *Fmod*, *Ogn*, *Slc22a6*, *Slc6a13*, *Aldh1a2*) are meningeal/leptomeningeal markers, and the extracellular-matrix and vascular enrichments follow them. The vehicle samples probably carry more meninges, so these terms should not be read as hippocampal biology. A genuine drug effect on meningeal or vascular cells cannot be excluded either; the data cannot separate dissection from biology.
-- **rRNA-derived features.** The two strongest changes are rRNA-derived features (*Rn45s*, *Mir6236*) that separate the groups completely. This points to a library-processing difference aligned with the group, and these features should be treated as technical until shown otherwise.
-- **Choroid plexus.** Choroid-plexus genes vary strongly between individual samples but are not group-aligned in the marker score. They add variance rather than bias.
-- **Sensitivity analysis.** The "Sensitivity analyses" section refits the model with the meningeal score as a covariate. With 3 + 3 samples there are very few residual degrees of freedom, and the score is close to collinear with group, so the adjusted model is unstable: it keeps none of the main DEGs and calls many others, which cannot be read as a corrected result. It only shows that the DEG list depends on the meningeal axis.
-- **Gene-set results are descriptive.** Preranked GSEA gives about as many significant sets under random sample labels as with the real labels in this dataset (label-permutation check of the audit, audit/2026-12-14, finding AUD-02), and the "Correlation-aware gene-set tests" section (camera) finds no set with either correlation setting. The GO/KEGG/STRING terms (including the synaptic terms) are therefore not evidence of a pathway-level treatment effect.
-- **Data handling.** The deposited count table is an Excel file in which some gene symbols had been converted to dates; most were restored and a few ambiguous rows were dropped (see `symbol_updates.csv`). Outdated symbols were updated through unique aliases only.
-- **What the data can support:** a small set of strongly changed genes, mostly of non-neuronal (meningeal/rRNA) character, in a pilot-sized experiment. **What they cannot support:** pathway-level statements on synaptic function or the extracellular matrix in the hippocampus.
+- **The design is very small.**
+    - Three vehicle mice, saline sham, and three doxorubicin mice. All are male.
+    - Dose: a single 10 mg/kg injection. The doxorubicin + MitoQ arm is not used.
+    - With n = 3 per group, only large effects can reach FDR significance.
+    - "No change" is not supported for the other genes.
+- **Meningeal content differs between groups. See audit finding AUD-14.**
+    - A meningeal marker score separates the vehicle from the doxorubicin samples.
+    - Many down-regulated genes are meningeal/leptomeningeal markers. Examples are collagens, *Fmod*, *Ogn*,
+      *Slc22a6*, *Slc6a13* and *Aldh1a2*.
+    - The extracellular-matrix and vascular enrichments follow them.
+    - The vehicle samples probably carry more meninges. Do not read these terms as hippocampal biology.
+    - A genuine drug effect on meningeal or vascular cells cannot be excluded.
+      The data cannot separate dissection from biology.
+- **The two strongest changes are rRNA-derived features, *Rn45s* and *Mir6236*.**
+    - They separate the groups completely.
+    - This points to a library-processing difference aligned with the group.
+    - Treat them as technical until shown otherwise.
+- **Choroid plexus adds variance, not bias.** Its genes vary strongly between samples.
+  The marker score is not aligned with the group.
+- **The adjusted model is unstable. It is not a corrected result.**
+    - "Sensitivity analyses" refits the model with the meningeal score as a covariate.
+    - With 3 + 3 samples there are very few residual degrees of freedom.
+    - The score is close to collinear with group.
+    - The model keeps none of the main DEGs and calls many others.
+    - It only shows that the DEG list depends on the meningeal axis.
+- **Gene-set results are descriptive.**
+    - Preranked GSEA gives about as many significant sets under random labels as with the real labels.
+      See finding AUD-02 in audit/2026-12-14, a label-permutation check.
+    - camera finds no set with either correlation setting.
+    - The GO, KEGG and STRING terms, including synaptic terms, are not evidence of a pathway-level effect.
+- **Data handling.** The deposited count table is an Excel file. Excel had converted some gene symbols to dates.
+  Most were restored. A few ambiguous rows were dropped, as listed in `symbol_updates.csv`.
+  Outdated symbols were updated through unique aliases only.
+- **What the data can support:** a small set of strongly changed genes in a pilot-sized experiment.
+  Most are non-neuronal, of meningeal or rRNA character.
+- **What they cannot support:** pathway-level statements on synaptic function or extracellular matrix in the hippocampus.
 """,
         original_study="""
-The source study is Cavalier et al. 2021 (Exp Gerontol, PMID 34147619): young male C57BL/6J mice received a single dose of doxorubicin (10 mg/kg) or sham injection, with or without MitoQ, and hippocampi were collected at 5 months of age. With n = 3 per group the authors reported 31 up-regulated and 72 down-regulated transcripts for doxorubicin vs sham (p < 0.005 and FDR < 0.2; STAR + DESeq2), enrichment for synaptic transmission and neurotransmitter function, similarity to brain-aging signatures and partial prevention by MitoQ. Our re-analysis starts from the same GEO count table but applies a stricter rule (padj < 0.05 and a shrunken log2FC filter), so it yields fewer DEGs; the authors' threshold allowed a much higher expected false-discovery proportion. The direction of the synaptic terms is not robust here: preranked GSEA is at null level in this dataset and the correlation-aware test does not support them. The strongest down-regulated genes in our results are meningeal/extracellular-matrix and rRNA-derived features, which are not the synaptic genes emphasised by the authors. Differences are expected from the relaxed FDR, the different gene-set method, and the group-aligned tissue and library-processing differences that the original paper did not assess.
+**The synaptic result of the paper is not robust here.**
+Preranked GSEA is at null level in this dataset. camera does not support the synaptic terms.
+
+| | Cavalier et al. 2021 | This re-analysis |
+|---|---|---|
+| Reference | Exp Gerontol, PMID 34147619 | |
+| Input | Reads, STAR | The same GEO count table |
+| Test | DESeq2 | DESeq2 with shrunken log2FC |
+| DEG rule | p < 0.005 and FDR < 0.2 | padj < 0.05 and log2FC filter |
+| DEGs | 31 up, 72 down | Fewer. See "Differential expression" |
+
+* **Their design:** young male C57BL/6J mice had one dose of doxorubicin, 10 mg/kg, or a sham injection.
+  Some also had MitoQ. Hippocampi were collected at 5 months of age, with n = 3 per group.
+* **Their claims:** enrichment for synaptic transmission and neurotransmitter function.
+  They also report similarity to brain-aging signatures and partial prevention by MitoQ.
+* **Threshold:** theirs allowed a much higher expected false-discovery proportion.
+* **Strongest down-regulated genes here:** meningeal/extracellular-matrix and rRNA-derived features.
+  They are not the synaptic genes the authors emphasise.
+* **Expected sources of difference:** the relaxed FDR and the gene-set method.
+  Group-aligned tissue and library-processing differences also matter. The paper did not assess them.
 """,
         title=f"{config['dataset']}: differential expression and enrichment",
         subtitle=config["title"],
@@ -341,29 +388,34 @@ The source study is Cavalier et al. 2021 (Exp Gerontol, PMID 34147619): young ma
         padj=config["de"]["padj"],
         lfc=config["de"]["lfc"],
         design="""
-Hippocampus of young C57BL/6J mice treated with doxorubicin (**CHEM**) or vehicle (**VEH**)
-(GEO GSE178812, PMID 34147619). The series also has a doxorubicin + MitoQ group, which is not used here.
+| Item | Value |
+|---|---|
+| Tissue | Hippocampus of young C57BL/6J mice |
+| **CHEM** | Doxorubicin |
+| **VEH** | Vehicle |
+| Data | GEO GSE178812, PMID 34147619 |
+| Not used | Doxorubicin + MitoQ group |
 """,
         notes="",
         pipeline="""
-1. **prepare**: downloads the count table (`GSE178812_Doxo-counts.xlsx`) and the series matrix from GEO,
-   assigns groups from the sample titles and builds a `DESeqDataSetFromMatrix` object. Genes are the symbols
-   of the deposited table.
-2. **differential**: filtering, DESeq2 fit, apeglm-shrunken log2FC and the QC/DE plots.
-3. **kegg_annotation**: downloads the KEGG gene–pathway table once into `cache/kegg/`.
-4. **enrichment**: GSEA (GO, KEGG), pathview maps, STRING network and enrichment.
-5. **sample_qc**: tissue and contamination marker scores, mitochondrial fraction and PCs per sample.
-6. **robustness**: correlation-aware gene-set tests (`limma::camera`) and sensitivity models.
-7. **summary_panel**: the one-page summary figure at the top of this page.
+1. **prepare**: downloads `GSE178812_Doxo-counts.xlsx` and the series matrix from GEO.
+   It assigns groups from the sample titles and builds a `DESeqDataSetFromMatrix` object.
+   Genes are the symbols of the deposited table.
+2. **differential**: filtering, DESeq2 fit, apeglm-shrunken log2FC, and the QC and DE plots.
+3. **kegg_annotation**: downloads the KEGG gene-pathway table once into `cache/kegg/`.
+4. **enrichment**: GSEA of GO and KEGG, pathview maps, STRING network and enrichment.
+5. **sample_qc**: marker scores of tissue and contamination, mitochondrial fraction and PCs per sample.
+6. **robustness**: correlation-aware gene-set tests with `limma::camera`, and sensitivity models.
+7. **summary_panel**: the summary figure at the top of this page.
 8. **report**: this page.
 
-The scripts are shared with `bulk_rna_seq_tximport` (`../../../scripts/de/`); dataset-specific values are in
-`config.yaml`.
+The scripts in `../../../scripts/de/` are shared with `bulk_rna_seq_tximport`.
+Dataset-specific values are in `config.yaml`.
 """,
         filter_text="genes with ≥ 10 counts in at least 3 samples.",
         input_text="""
-The analysis starts from the count table deposited by the authors in GEO (gene symbols × samples), so raw
-reads are not processed here. Gene symbols are used as identifiers.
+The analysis starts from the count table deposited in GEO, gene symbols × samples.
+Raw reads are not processed here. Gene symbols are the identifiers.
 """,
         upstream_qc="",
     conda:

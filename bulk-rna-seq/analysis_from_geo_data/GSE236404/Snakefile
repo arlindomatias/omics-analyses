@@ -323,16 +323,57 @@ rule report:
         html="reports/report.html",
     params:
         limitations="""
-- **Input is not raw counts.** GEO provides only a normalized, non-integer table (the raw reads are in SRA, Ion Torrent). The analysis uses limma-trend on log2(normalized + 1) with unknown upstream normalization, so no count-based model (DESeq2/voom) and no library-level QC are possible. This is a screening-level analysis; fold changes and p-values are not directly comparable with the DESeq2 projects.
-- **Design.** Dentate gyrus of 6-month-old male F344 rats, 10 vehicle vs 8 doxorubicin (2 mg/kg weekly for 4 weeks); the doxorubicin + ABT-263 arm is not analysed. One region, one sex, one time point.
-- **No gene reaches FDR significance.** With the repository-wide rule the DEG list is empty, and this should be read as "no detectable effect at this sample size and noise level", not as evidence of no effect. A per-gene list of genes with unadjusted p < 0.05 is expected to contain many false positives and is only a ranked candidate table, as the report explains.
-- **Mitochondrial read share is the main axis of variation (audit AUD-03).** PC1 follows the mitochondrial transcript share, which differs between the groups and is not removed by normalization. The "Sample composition QC" shows this per sample. Hidden technical or biological factors of this kind can dominate a dataset of this size.
-- **The ribosome/OXPHOS result is not robust.** The headline direction of ribosomal and oxidative-phosphorylation gene sets depends on the nuisance covariate in the model: it flips when the mitochondrial share is included and persists when PC1 is used instead. The "Sensitivity analyses" section shows all models side by side. Because these gene families are strongly co-expressed and correlated with the mitochondrial share, the direction claim is withdrawn.
-- **Gene-set tests.** Preranked GSEA gives about as many significant KEGG sets under random labels as with the real labels (label-permutation check of the audit, audit/2026-12-14, finding AUD-02), and in the "Correlation-aware gene-set tests" section camera finds no set with the within-set correlation and only a few with the less conservative fixed correlation. GO/KEGG terms should be read as descriptive only.
-- **What the data can support:** the absence of large, consistent changes in the dentate-gyrus transcriptome of doxorubicin-treated rats, and a strong sample-level mitochondrial-share axis. **What they cannot support:** direction-specific pathway claims, or comparison of effect sizes with the DESeq2 datasets.
+- **This is a screening-level analysis, because the input is not raw counts.**
+    - GEO provides only a normalized, non-integer table. The raw reads are in SRA, from Ion Torrent.
+    - The analysis uses limma-trend on log2(normalized + 1). The upstream normalization is unknown.
+    - No count-based model, DESeq2 or voom, and no library-level QC are possible.
+    - Fold changes and p-values are not directly comparable with the DESeq2 projects.
+- **The design is narrow.** Dentate gyrus of 6-month-old male F344 rats, 10 vehicle vs 8 doxorubicin.
+  The dose was 2 mg/kg weekly for 4 weeks. The doxorubicin + ABT-263 arm is not analysed.
+  There is one region, one sex and one time point.
+- **No gene reaches FDR significance.**
+    - Read the empty DEG list as "no detectable effect at this sample size and noise level".
+      It is not evidence of no effect.
+    - Genes with unadjusted p < 0.05 should contain many false positives. They are only ranked candidates.
+- **Mitochondrial read share is the main axis of variation. See audit finding AUD-03.**
+    - PC1 follows the mitochondrial transcript share. It differs between the groups.
+    - Normalization does not remove it. "Sample composition QC" shows it per sample.
+    - Hidden factors of this kind, technical or biological, can dominate a dataset of this size.
+- **The ribosome/OXPHOS direction claim is withdrawn.**
+    - The direction of ribosomal and oxidative-phosphorylation sets depends on the nuisance covariate.
+    - It flips when the mitochondrial share is included. It persists when PC1 is used instead.
+    - These gene families are strongly co-expressed and correlated with the mitochondrial share.
+    - "Sensitivity analyses" shows all models side by side.
+- **Read GO and KEGG terms as descriptive only.**
+    - Preranked GSEA gives about as many significant KEGG sets under random labels as with the real labels.
+      See finding AUD-02 in audit/2026-12-14, a label-permutation check.
+    - camera finds no set with the within-set correlation.
+    - It finds only a few with the less conservative fixed correlation.
+- **What the data can support:** no large, consistent changes in the dentate-gyrus transcriptome of doxorubicin-treated rats.
+  They also show a strong sample-level axis of mitochondrial share.
+- **What they cannot support:** direction-specific pathway claims.
+  They also cannot support comparing effect sizes with the DESeq2 datasets.
 """,
         original_study="""
-The source study is Budamagunta et al. 2024 (Aging Cell, PMID 38225896): male F344 rats received doxorubicin weekly for four weeks, with or without the senolytic ABT-263, and the dentate gyrus was sequenced. The authors used DESeq2 on STAR-aligned counts with a nominal p < 0.01 filter, reporting 325 genes up and 365 down in doxorubicin vs vehicle, and concluded that doxorubicin altered gene expression only modestly compared with aging, with ABT-263 limiting most of the doxorubicin-induced changes. This re-analysis works from the deposited normalized table and applies FDR control, so it reports no gene at FDR < 0.05; the two analyses are therefore consistent in the sense that no strong, well-powered effect is found, but the authors' nominal-p lists cannot be reproduced as DEGs here. Individual genes from the paper (e.g. *Cdkn1a*, glial markers) are only seen as nominal trends. Differences are expected from the count-based vs normalized-input model, the multiple-testing rule, and the unmodelled mitochondrial-share axis. The ABT-263 rescue arm is outside the scope of this repository, so the paper's main claim (prevention by the senolytic) is not tested.
+**Neither analysis finds a strong, well-powered effect. The nominal-p gene lists of the authors are not DEGs here.**
+
+| | Budamagunta et al. 2024 | This re-analysis |
+|---|---|---|
+| Reference | Aging Cell, PMID 38225896 | |
+| Input | STAR-aligned counts | Deposited normalized table |
+| Test | DESeq2 | limma-trend |
+| Gene rule | Nominal p < 0.01 | FDR < 0.05 |
+| Genes | 325 up, 365 down in doxorubicin vs vehicle | None |
+
+* **Their design:** male F344 rats received doxorubicin weekly for four weeks, with or without the senolytic ABT-263.
+  The dentate gyrus was sequenced.
+* **Their claims:** doxorubicin altered gene expression only modestly compared with aging.
+  ABT-263 limited most of the doxorubicin-induced changes.
+* **Genes from the paper:** *Cdkn1a* and glial markers, for example, are only nominal trends here.
+* **Expected sources of difference:** the model and input, the multiple-testing rule,
+  and the unmodelled mitochondrial-share axis.
+* The ABT-263 rescue arm is outside the scope of this repository.
+  The main claim of the paper, prevention by the senolytic, is not tested.
 """,
         title=f"{config['dataset']}: differential expression and enrichment",
         subtitle=config["title"],
@@ -341,42 +382,47 @@ The source study is Budamagunta et al. 2024 (Aging Cell, PMID 38225896): male F3
         padj=config["de"]["padj"],
         lfc=config["de"]["lfc"],
         design="""
-Dentate gyrus (DG) of the hippocampus of young (6-month) male F344 rats treated with doxorubicin (**DOX**)
-or vehicle (**VEH**) (GEO GSE236404, PMID 38225896; Ion Torrent, reads aligned with STAR to rn6 and
-counted on Ensembl 104 in Partek Flow). The series also has a doxorubicin + ABT-263 (senolytic) group,
-which is not used here.
+| Item | Value |
+|---|---|
+| Tissue | Dentate gyrus, DG, of the hippocampus of young male F344 rats, 6 months old |
+| **DOX** | Doxorubicin |
+| **VEH** | Vehicle |
+| Data | GEO GSE236404, PMID 38225896 |
+| Processing | Ion Torrent, STAR on rn6, counted on Ensembl 104 in Partek Flow |
+| Not used | Doxorubicin + ABT-263, a senolytic |
 """,
         notes="""
-**Why limma instead of DESeq2.** GEO only provides normalized, non-integer counts for this series (about
-14–20 million per sample; the processing notes do not say which normalization was used), and the raw reads
-are only in SRA. DESeq2 and
-voom need raw counts and library sizes, so this project fits **limma-trend** on log2(normalized counts + 1):
-the empirical-Bayes prior variance follows the mean-variance trend of the log values. Sample quality weights
-(`arrayWeights`) are available (`de.array_weights`) but off: when tested, the weights followed a hidden factor
-(PC1) that does not match the groups and inflated the p-values. Fold changes and
-p-values are therefore not numerically comparable to the DESeq2 results of the other projects, although the
-cutoffs are the same.
+**Why limma instead of DESeq2.** GEO only provides normalized, non-integer counts for this series.
+
+* They sum to about 14 to 20 million per sample. The processing notes do not name the normalization.
+  The raw reads are only in SRA.
+* DESeq2 and voom need raw counts and library sizes.
+  This project therefore fits **limma-trend** on log2(normalized counts + 1).
+* The empirical-Bayes prior variance follows the mean-variance trend of the log values.
+* Sample quality weights, `arrayWeights`, are available as `de.array_weights`, but off.
+  When tested, they followed a hidden factor, PC1. It does not match the groups. The p-values were inflated.
+* Fold changes and p-values are not numerically comparable to the DESeq2 projects. The cutoffs are the same.
 """,
         pipeline="""
-1. **prepare**: downloads the normalized count table and the sample sheet from GEO, drops the
-   doxorubicin + ABT-263 group, sums rows that share an Ensembl gene ID (the deposited table has several
-   features for some genes) and builds a `SummarizedExperiment`.
-2. **differential**: filtering, limma-trend fit and the QC/DE plots.
-3. **kegg_annotation**: downloads the KEGG gene–pathway table (`rno`) once into `cache/kegg/`.
-4. **enrichment**: GSEA (GO, KEGG), pathview maps, STRING network and enrichment.
-5. **sample_qc**: tissue and contamination marker scores, mitochondrial fraction and PCs per sample.
-6. **robustness**: correlation-aware gene-set tests (`limma::camera`) and sensitivity models.
-7. **summary_panel**: the one-page summary figure at the top of this page.
+1. **prepare**: downloads the normalized count table and the sample sheet from GEO.
+   It drops the doxorubicin + ABT-263 group and builds a `SummarizedExperiment`.
+   It sums rows that share an Ensembl gene ID. The deposited table has several features for some genes.
+2. **differential**: filtering, limma-trend fit, and the QC and DE plots.
+3. **kegg_annotation**: downloads the KEGG gene-pathway table `rno` once into `cache/kegg/`.
+4. **enrichment**: GSEA of GO and KEGG, pathview maps, STRING network and enrichment.
+5. **sample_qc**: marker scores of tissue and contamination, mitochondrial fraction and PCs per sample.
+6. **robustness**: correlation-aware gene-set tests with `limma::camera`, and sensitivity models.
+7. **summary_panel**: the summary figure at the top of this page.
 8. **report**: this page.
 
-The enrichment and report scripts are shared with `GSE178812` and `bulk_rna_seq_tximport`
-(`../../../scripts/de/`); dataset-specific values are in `config.yaml`.
+The scripts in `../../../scripts/de/` are shared with `GSE178812` and `bulk_rna_seq_tximport`.
+Dataset-specific values are in `config.yaml`.
 """,
-        filter_text="genes with ≥ 10 normalized counts in at least 8 samples (the smallest group).",
+        filter_text="genes with ≥ 10 normalized counts in at least 8 samples, the size of the smallest group.",
         input_text="""
-The analysis starts from the normalized count table deposited by the authors in GEO (Ensembl rat gene IDs ×
-samples) and their sample sheet, so raw reads are not processed here. Ensembl gene IDs are used as
-identifiers; symbols are annotation.
+The analysis starts from the normalized count table and the sample sheet deposited in GEO.
+The table is Ensembl rat gene IDs × samples. Raw reads are not processed here.
+Ensembl gene IDs are the identifiers. Symbols are annotation.
 """,
         upstream_qc="",
     conda:

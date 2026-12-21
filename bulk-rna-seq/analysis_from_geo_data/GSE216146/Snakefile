@@ -370,16 +370,66 @@ rule report:
         html="reports/report.html",
     params:
         limitations="""
-- **Design.** Hippocampi of 9-week-old female C57BL/6J mice on day 22 after cisplatin (two 5-day courses of 2.3 mg/kg, per the paper) or PBS; only the unstimulated groups are used (the GENUS-stimulated groups are not analysed). Three samples per group, sequenced in two batches; each group appears in both batches, so the model uses `~ batch + group`. According to the GEO protocol each sample pools tissue from two animals, which averages part of the biological variance.
-- **Pseudobulk of a single-cell experiment.** Counts of the cells of each sample are summed and analysed like bulk RNA-seq. This is a suitable method family, but the result describes the cell mixture captured, and single-cell suspensions under-represent neurons and over-represent some other cell types. Choroid plexus and ependymal cells are removed because their share follows the dissection; residual choroid-plexus transcripts (probably ambient RNA) remain in some samples.
-- **Endothelial composition (audit AUD-15).** The cell-composition figure (Input data) shows a higher endothelial share in cisplatin samples, and pan-endothelial markers move together. Part of the vascular/angiogenesis signal, which is the top enrichment result, is therefore composition. Some individual genes (e.g. *Vwf*) change more than the endothelial share alone would predict, so a cell-intrinsic component is possible, but composition and expression change are not separated at pseudobulk level. The "Sensitivity analyses" section refits the model with the endothelial fraction as a covariate.
-- **Other cell types.** Fibroblast/meningeal markers also tend to be higher and cortical markers lower in cisplatin samples; with n = 3 these differences are weak and are not tested for significance claims. A cell-type-resolved pseudobulk (not done here) would address this.
-- **Gene-set results.** The number of significant preranked-GSEA sets exceeds what random sample labels give (label-permutation check of the audit, audit/2026-12-14, finding AUD-02), so there is a group difference, but in the "Correlation-aware gene-set tests" section camera finds no set with the within-set correlation and only part of them with the less conservative fixed correlation; camera should be preferred for any pathway statement. Direction of synaptic and vascular terms partly follows composition.
-- **Annotation.** Outdated gene symbols were updated through unique aliases only; a few DEGs remain unmapped for GO/KEGG.
-- **What the data can support:** a consistent cisplatin-associated transcriptional shift in the hippocampal cell mixture, most strongly in vascular and glial/inflammatory programmes, in a design with batch control. **What they cannot support:** cell-type-specific claims, or a clean separation of cell-intrinsic regulation from changes in cell proportion.
+- **The design is small, but batch is controlled.**
+    - Hippocampi of 9-week-old female C57BL/6J mice, on day 22 after cisplatin or PBS.
+    - Cisplatin: two 5-day courses of 2.3 mg/kg, per the paper.
+    - Only the unstimulated groups are used. The GENUS-stimulated groups are not analysed.
+    - Three samples per group, sequenced in two batches. Each group is in both batches.
+      The model is `~ batch + group`.
+    - Per the GEO protocol, each sample pools tissue from two animals.
+      This averages part of the biological variance.
+- **This is a pseudobulk of a single-cell experiment.**
+    - Counts of the cells of each sample are summed and analysed like bulk RNA-seq.
+    - The method family is suitable. The result describes the cell mixture captured.
+    - Single-cell suspensions under-represent neurons and over-represent some other cell types.
+    - Choroid plexus and ependymal cells are removed, because their share follows the dissection.
+    - Some samples keep residual choroid-plexus transcripts, probably ambient RNA.
+- **Part of the vascular signal is composition. See audit finding AUD-15.**
+    - Cisplatin samples have a higher endothelial share. See the figure in "Input data".
+    - Pan-endothelial markers move together.
+    - Vascular/angiogenesis terms are the top enrichment result.
+    - Some genes, such as *Vwf*, change more than the endothelial share would predict.
+      A cell-intrinsic component is possible.
+    - The pseudobulk does not separate composition from expression change.
+    - "Sensitivity analyses" refits the model with the endothelial fraction as a covariate.
+- **Other cell types may differ too.**
+    - In cisplatin samples, fibroblast/meningeal markers tend to be higher and cortical markers lower.
+    - With n = 3 these differences are weak. They are not tested for significance claims.
+    - A cell-type-resolved pseudobulk would address this. It is not done here.
+- **There is a group difference, but pathway statements should rely on camera.**
+    - Preranked GSEA finds more significant sets than random sample labels give.
+      See finding AUD-02 in audit/2026-12-14, a label-permutation check.
+    - camera finds no set with the within-set correlation.
+    - It finds only part of them with the less conservative fixed correlation.
+    - The direction of synaptic and vascular terms partly follows composition.
+- **Annotation.** Outdated gene symbols were updated through unique aliases only.
+  A few DEGs remain unmapped for GO and KEGG.
+- **What the data can support:** a consistent cisplatin-associated shift in the hippocampal cell mixture.
+  It is strongest in vascular and glial/inflammatory programmes. The design controls batch.
+- **What they cannot support:** cell-type-specific claims.
+  They also cannot cleanly separate cell-intrinsic regulation from cell proportion.
 """,
         original_study="""
-The source study is Kim et al. 2024 (Sci Transl Med, PMID 38446899): gamma entrainment using sensory stimuli (GENUS) was tested in mice given cisplatin (two 5-day courses), and the authors reported that cisplatin caused chemobrain pathology (neuroinflammation, DNA damage, synaptic and oligodendrocyte loss), that GENUS alleviated these changes and promoted oligodendrocyte survival, and that single-cell RNA-seq of the hippocampus (19,834 curated cells across the four groups) showed an altered oligodendrocyte transcriptome. Our analysis uses only the unstimulated cisplatin vs PBS comparison and reanalyses the deposited counts as pseudobulk. It is the best-supported of our six datasets in terms of agreement: synaptic terms are lower, and inflammatory and DNA-damage-related genes (e.g. *C4b*; *Cdkn1a* only as a nominal trend) are higher in cisplatin, in line with the paper's description. The paper did not report a vascular result, and the strongest enrichment here (angiogenesis) is at least partly explained by a larger endothelial share, so it should not be treated as a replication. Differences are expected because the authors analysed cell-type-resolved clusters (notably oligodendrocytes), whereas the pseudobulk pools all cells, and because we exclude the choroid plexus and the stimulated groups.
+**This is the best-supported of our six datasets in agreement with its paper.**
+
+* **Agreement:** synaptic terms are lower in cisplatin. Inflammatory and DNA-damage-related genes are higher.
+  *C4b* is one example. *Cdkn1a* is only a nominal trend.
+* **Angiogenesis is not a replication.** It is the strongest enrichment here, but the paper reports no vascular result.
+  A larger endothelial share explains at least part of it.
+
+**Source:** Kim et al. 2024, Sci Transl Med, PMID 38446899. They tested gamma entrainment using sensory stimuli, GENUS.
+The mice had two 5-day courses of cisplatin. The authors report:
+
+* Cisplatin caused chemobrain pathology: neuroinflammation, DNA damage, and synaptic and oligodendrocyte loss.
+* GENUS alleviated these changes and promoted oligodendrocyte survival.
+* Single-cell RNA-seq of the hippocampus showed an altered oligodendrocyte transcriptome.
+  It had 19,834 curated cells across the four groups.
+
+**Expected sources of difference:**
+
+* We use only unstimulated cisplatin vs PBS, and we reanalyse the deposited counts as pseudobulk.
+* The authors analysed cell-type-resolved clusters, notably oligodendrocytes. The pseudobulk pools all cells.
+* We exclude the choroid plexus.
 """,
         title=f"{config['dataset']}: differential expression and enrichment",
         subtitle=config["title"],
@@ -388,54 +438,66 @@ The source study is Kim et al. 2024 (Sci Transl Med, PMID 38446899): gamma entra
         padj=config["de"]["padj"],
         lfc=config["de"]["lfc"],
         design="""
-Hippocampi of female C57BL/6J mice (9 weeks old) injected with cisplatin (**CIS**, chemobrain model) or PBS
-(**PBS**), collected on day 22 (GEO GSE216146; Kim et al. 2024, PMID 38446899; 10x Genomics single-cell
-RNA-seq, Cell Ranger 5.0.0, mm10). The study tested 40 Hz sensory stimulation (GENUS, 1 h a day for 21 days):
-only the **unstimulated** groups are used here (PBS no stim vs cisplatin no stim, n = 3 + 3); the two
-stimulated groups are not used. Replicate 1 of each group (batch D20) holds the two hippocampi of one mouse,
-replicates 2 and 3 (batch D21) the four hippocampi of two mice; batch is a covariate of the model
-(`~ batch + group`).
+| Item | Value |
+|---|---|
+| Tissue | Hippocampi of female C57BL/6J mice, 9 weeks old, collected on day 22 |
+| **CIS** | Cisplatin, chemobrain model, no stimulation, n = 3 |
+| **PBS** | PBS, no stimulation, n = 3 |
+| Data | GEO GSE216146, Kim et al. 2024, PMID 38446899 |
+| Platform | 10x Genomics single-cell RNA-seq, Cell Ranger 5.0.0, mm10 |
+| Not used | Two groups with 40 Hz sensory stimulation, GENUS, 1 h a day for 21 days |
+
+* Replicate 1 of each group is batch D20. It holds the two hippocampi of one mouse.
+* Replicates 2 and 3 are batch D21. They hold the four hippocampi of two mice.
+* Batch is a covariate of the model, `~ batch + group`.
 """,
         notes="""
-**Pseudobulk of the whole hippocampus.** The counts of every cell of a sample are summed and analysed like
-bulk RNA-seq, so the result is comparable to the bulk hippocampus datasets of this repository. Cell types come
-from the authors' annotation (`MajorCellType`). **Choroid plexus** and **ependymal** cells are left out: the
-choroid plexus share changes several-fold between samples (figure in *Input data*), following the dissection
-rather than the treatment, and its very high expression of a few genes (e.g. *Ttr*) would dominate the
-pseudobulk. The other cell types are kept in the proportions captured, so a change in composition (e.g. more
-microglia) also shows up as differential expression. Neurons are few, as usual in single-cell suspensions of
-adult brain, so the pseudobulk is mostly glia and vascular cells, unlike bulk tissue. With n = 3 per group and a
-few hundred to a few thousand cells per sample, the results are exploratory.
+**Pseudobulk of the whole hippocampus. The results are exploratory.**
+
+* Groups have n = 3, with a few hundred to a few thousand cells per sample.
+* The counts of every cell of a sample are summed and analysed like bulk RNA-seq.
+  The result is comparable to the bulk hippocampus datasets of this repository.
+* Cell types come from the authors' annotation, `MajorCellType`.
+* **Choroid plexus** and **ependymal** cells are left out. The choroid plexus share changes several-fold between samples.
+  It follows the dissection rather than the treatment. See the figure in *Input data*.
+  Its very high expression of a few genes, such as *Ttr*, would dominate the pseudobulk.
+* The other cell types keep the proportions captured. More microglia, for example, also shows up as differential expression.
+* Neurons are few, as usual in single-cell suspensions of adult brain.
+  The pseudobulk is mostly glia and vascular cells, unlike bulk tissue.
 """,
         pipeline="""
-1. **prepare**: reads the cell × gene count matrix, the gene list and the cell table from `$DATA/GSE216146`,
-   drops choroid plexus and ependymal cells, sums the counts per sample (gene symbols) and builds a
-   `DESeqDataSetFromMatrix` object with design `~ batch + group`.
-2. **differential**: filtering, DESeq2 fit, apeglm-shrunken log2FC and the QC/DE plots.
-3. **kegg_annotation**: downloads the KEGG gene–pathway table once into `cache/kegg/`.
-4. **enrichment**: GSEA (GO, KEGG), pathview maps, STRING network and enrichment.
-5. **sample_qc**: tissue and contamination marker scores, mitochondrial fraction and PCs per sample.
-6. **robustness**: correlation-aware gene-set tests (`limma::camera`) and sensitivity models.
-7. **summary_panel**: the one-page summary figure at the top of this page.
+1. **prepare**: reads the cell × gene count matrix, gene list and cell table from `$DATA/GSE216146`.
+   It drops choroid plexus and ependymal cells and sums the counts per sample by gene symbol.
+   It builds a `DESeqDataSetFromMatrix` object with design `~ batch + group`.
+2. **differential**: filtering, DESeq2 fit, apeglm-shrunken log2FC, and the QC and DE plots.
+3. **kegg_annotation**: downloads the KEGG gene-pathway table once into `cache/kegg/`.
+4. **enrichment**: GSEA of GO and KEGG, pathview maps, STRING network and enrichment.
+5. **sample_qc**: marker scores of tissue and contamination, mitochondrial fraction and PCs per sample.
+6. **robustness**: correlation-aware gene-set tests with `limma::camera`, and sensitivity models.
+7. **summary_panel**: the summary figure at the top of this page.
 8. **report**: this page.
 
-The scripts are shared with the other DE projects (`../../../scripts/de/`); dataset-specific values are in
-`config.yaml`. The PCA and distance plots use the VST counts without batch correction.
+The scripts in `../../../scripts/de/` are shared with the other DE projects.
+Dataset-specific values are in `config.yaml`.
+The PCA and distance plots use the VST counts without batch correction.
 """,
         filter_text="genes with ≥ 10 pseudobulk counts in at least 3 samples.",
         input_text="""
-The analysis starts from the files deposited in GEO: raw UMI counts (Cell Ranger, cells × genes, gene
-symbols) and the authors' cell table (QC-filtered cells, without predicted doublets, with sample, batch and
-cell type). The table below gives the cells and UMIs summed per sample (`results/pseudobulk_summary.csv`);
-the figure shows the cell-type composition of each sample (`results/cell_composition.csv`).
+The analysis starts from two files deposited in GEO:
+
+* Raw UMI counts from Cell Ranger, cells × genes, with gene symbols.
+* The authors' cell table, with sample, batch and cell type. Its cells passed QC and exclude predicted doublets.
+
+The table gives the cells and UMIs summed per sample. The figure shows the cell-type composition.
+Sources: `results/pseudobulk_summary.csv` and `results/cell_composition.csv`.
 """,
         upstream_qc="",
         input_table=rules.prepare.output.summary,
-        input_table_caption="Cells per sample, cells left out (choroid plexus, ependymal) and pseudobulk "
-        "counts (`results/pseudobulk_summary.csv`).",
+        input_table_caption="Cells per sample, choroid plexus and ependymal cells left out, and pseudobulk "
+        "counts. Source: `results/pseudobulk_summary.csv`.",
         input_figure=rules.prepare.output.composition_plot,
-        input_figure_caption="Share of each cell type (authors' annotation) per sample; excluded types are "
-        "marked in the legend.",
+        input_figure_caption="Share of each cell type per sample, by the authors' annotation. The legend marks "
+        "excluded types.",
     conda:
         ENV_REPORT
     log:

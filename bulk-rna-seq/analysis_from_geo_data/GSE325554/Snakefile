@@ -339,16 +339,59 @@ rule report:
         html="reports/report.html",
     params:
         limitations="""
-- **n = 2 per group.** Visium sections of male p16-3MR mice 6 months after paclitaxel (5 mg/kg/day, 2 cycles) or vehicle; the PTX + ABT263 and PTX + ganciclovir groups are not used. Each section comes from one animal, so section and animal are the same unit. Dispersion estimates are very unstable, there are no residual degrees of freedom for any covariate, and the "Sensitivity analyses" section therefore adds no covariate model for this dataset.
-- **One weak control.** One control section (Ctrl1) has far fewer UMIs per spot than the other three and dominates the first principal component, so with 2 + 2 samples a single section can drive much of the contrast.
-- **Selection of hippocampal spots.** A pseudobulk is built from spots selected by hippocampal marker genes plus one ring of neighbours; sections differ in cutting level and orientation, and the selection may include neighbouring tissue. In the "Sample composition QC" the marker sets for habenula, meninges, choroid plexus and blood are higher in both PTX sections than in both controls; with 2 + 2 sections such a complete separation also happens by chance for about one set in three, so this is a consistent hint, not a significant difference. The group difference therefore partly reflects which tissue the selected spots contain, and this cannot be adjusted for at this n.
-- **Blood content.** Haemoglobin genes are among the top changes and point to blood or vascular content, not to a neuronal response. They should be excluded from any biological reading.
-- **Coverage.** Visium spots are multicellular and sparse, so low-expressed genes are poorly measured, and the pseudobulk mixes all cell types in the proportions captured.
-- **Gene-set results.** Preranked GSEA gives about as many significant sets under random labels as with the real labels (label-permutation check of the audit, audit/2026-12-14, finding AUD-02), and in the "Correlation-aware gene-set tests" section camera finds no set with the within-set correlation and only a few with the less conservative fixed correlation. With two sections per group and one weak control, no pathway claim is supported.
-- **What the data can support:** a feasibility-level, hippocampus-selected pseudobulk showing mainly composition and depth differences; the spatial analysis in the companion repository is the appropriate place to look at regional questions. **What they cannot support:** gene- or pathway-level conclusions about paclitaxel in the hippocampus. This dataset should be flagged or left out in cross-dataset comparisons.
+- **There are only two sections per group.**
+    - Visium sections of male p16-3MR mice, 6 months after paclitaxel or vehicle.
+      The dose was 5 mg/kg/day, in 2 cycles.
+    - The PTX + ABT263 and PTX + ganciclovir groups are not used.
+    - Each section comes from one animal. Section and animal are the same unit.
+    - Dispersion estimates are very unstable. No residual degrees of freedom remain for a covariate.
+      "Sensitivity analyses" therefore adds no covariate model.
+- **One control is weak.** Section Ctrl1 has far fewer UMIs per spot than the other three.
+  It dominates the first principal component. With 2 + 2 samples, one section can drive much of the contrast.
+- **The group difference partly reflects which tissue the selected spots contain.**
+    - Spots are selected by hippocampal marker genes, plus one ring of neighbours.
+    - Sections differ in cutting level and orientation. The selection may include neighbouring tissue.
+    - Marker sets for habenula, meninges, choroid plexus and blood are higher in both PTX sections.
+    - With 2 + 2 sections, such separation happens by chance for about one set in three.
+      It is a consistent hint, not a significant difference.
+    - This cannot be adjusted for at this n.
+- **Blood content.** Haemoglobin genes are among the top changes. They point to blood or vascular content.
+  They do not point to a neuronal response. Exclude them from any biological reading.
+- **Coverage.** Visium spots are multicellular and sparse. Low-expressed genes are poorly measured.
+  The pseudobulk mixes all cell types in the proportions captured.
+- **No pathway claim is supported.**
+    - Preranked GSEA gives about as many significant sets under random labels as with the real labels.
+      See finding AUD-02 in audit/2026-12-14, a label-permutation check.
+    - camera finds no set with the within-set correlation.
+    - It finds only a few with the less conservative fixed correlation.
+- **What the data can support:** a feasibility-level, hippocampus-selected pseudobulk.
+  It mainly shows composition and depth differences.
+  The spatial analysis in the companion folder is the place for regional questions.
+- **What they cannot support:** gene- or pathway-level conclusions about paclitaxel in the hippocampus.
+  Flag this dataset or leave it out in cross-dataset comparisons.
 """,
         original_study="""
-The Visium series is linked in GEO to Ahire et al. 2023 (Aging Cell, PMID 37243381), which tested whether paclitaxel causes cerebromicrovascular (endothelial) senescence in p16-3MR mice 6 months after treatment. The paper reports senescent endothelial cells (flow cytometry and single-cell transcriptomics), capillary rarefaction, impaired neurovascular coupling and blood–brain-barrier integrity, impaired cognition, and a rescue by ganciclovir or ABT263. Spatial transcriptomics was used in the paper to show the distribution of *Cdkn2a* expression across the brain; it was not used for a hippocampal differential-expression analysis. Because the paper's claims concern endothelial senescence and rescue, they cannot be tested by a hippocampal pseudobulk of two vehicle and two paclitaxel sections, and no senescence signature is evaluated here. Our result does not confirm or contradict the paper; the differences between the groups are dominated by section quality and tissue/blood content. A reader should therefore not take the absence of clear signal as evidence against senescence, or the signal that is present as support for it.
+**Our result does not confirm or contradict the paper.**
+Section quality and tissue or blood content dominate the differences between the groups.
+
+**Source:** Ahire et al. 2023, Aging Cell, PMID 37243381, as linked in GEO.
+They tested whether paclitaxel causes cerebromicrovascular, or endothelial, senescence.
+The p16-3MR mice were studied 6 months after treatment. The paper reports:
+
+* Senescent endothelial cells, by flow cytometry and single-cell transcriptomics.
+* Capillary rarefaction, with impaired neurovascular coupling and blood-brain-barrier integrity.
+* Impaired cognition.
+* A rescue by ganciclovir or ABT263.
+
+**Why the claims cannot be tested here:**
+
+* The paper used spatial transcriptomics to show *Cdkn2a* expression across the brain.
+  It did not use it for a hippocampal differential-expression analysis.
+* Its claims concern endothelial senescence and rescue.
+  A pseudobulk of two vehicle and two paclitaxel sections cannot test them.
+* No senescence signature is evaluated here.
+
+The lack of a clear signal is not evidence against senescence. The signal that is present is not support for it.
 """,
         title=f"{config['dataset']}: differential expression and enrichment",
         subtitle=config["title"],
@@ -357,57 +400,68 @@ The Visium series is linked in GEO to Ahire et al. 2023 (Aging Cell, PMID 372433
         padj=config["de"]["padj"],
         lfc=config["de"]["lfc"],
         design="""
-Brains of p16-3MR mice treated with paclitaxel (**PTX**, 5 mg/kg/day, 2 cycles) or vehicle (**Ctrl**),
-collected 6 months after treatment (GEO GSE325554, spatial transcriptomics part of the paclitaxel chemobrain
-study; 10x Visium, Space Ranger 1.2.1), n = 2 sections (mice) per group. The series also has PTX + ABT263
-and PTX + ganciclovir (senolytic) groups, which are not used here.
+| Item | Value |
+|---|---|
+| Tissue | Brains of p16-3MR mice, collected 6 months after treatment |
+| **PTX** | Paclitaxel, 5 mg/kg/day, 2 cycles, n = 2 sections, one per mouse |
+| **Ctrl** | Vehicle, n = 2 sections, one per mouse |
+| Data | GEO GSE325554, the spatial part of the paclitaxel chemobrain study |
+| Platform | 10x Visium, Space Ranger 1.2.1 |
+| Not used | PTX + ABT263 and PTX + ganciclovir, both senolytic |
 """,
         notes="""
-**Pseudobulk of the hippocampus.** Visium measures expression in ~55 µm spots over a whole coronal
-hemisection, and each section here is cut at a different level and orientation, so summing every spot would
-compare different mixtures of brain regions. The other datasets of this repository are hippocampus, so only
-the hippocampal spots are summed: spots are scored by hippocampal markers (dentate gyrus and CA pyramidal
-layers), spatially connected groups of high-score spots are kept and grown by one ring of neighbours (see the
-figure in the input section). The pseudobulk counts are then analysed like bulk RNA-seq with DESeq2.
-With n = 2 per group, power is very low and the results are exploratory. One control section (Ctrl1)
-has a much lower depth per spot than the others (pseudobulk table in *Input data*) and separates from them on the PCA, so it drives
-much of the contrast; depth-related genes (ribosome, oxidative phosphorylation) and blood (haemoglobin) or
-neighbouring-tissue genes among the top results should be read with that in mind.
+**Pseudobulk of the hippocampus. The results are exploratory.** With n = 2 per group, power is very low.
 
-> **Bulk view vs spatial view.** This report is the **pseudobulk** (bulk RNA-seq style) analysis of the
-> hippocampus. The **spatial** analysis of the same sections (spot level, every brain region: anatomical
-> domains, spatially variable genes, niches, senescence hotspots and DE inside each domain) is in the
-> [spatial-transcriptomics](https://github.com/arlindomatias/omics-analyses/tree/main/spatial-transcriptomics) folder:
-> [GSE325554 spatial report](https://arlindomatias.github.io/omics-analyses/spatial-transcriptomics/GSE325554/reports/report.html).
+* Visium measures expression in ~55 µm spots over a whole coronal hemisection.
+* Each section is cut at a different level and orientation.
+  Summing every spot would compare different mixtures of brain regions.
+* The other datasets of this repository are hippocampus. Only hippocampal spots are summed here.
+* Spots are scored by hippocampal markers of the dentate gyrus and CA pyramidal layers.
+  Connected groups of high-score spots are kept and grown by one ring. See the figure in *Input data*.
+* The pseudobulk counts are then analysed like bulk RNA-seq, with DESeq2.
+* Control section Ctrl1 has a much lower depth per spot. See the pseudobulk table in *Input data*.
+  It separates from the others on the PCA, so it drives much of the contrast.
+* Read depth-related genes, such as ribosome and oxidative phosphorylation, with that in mind.
+  The same applies to haemoglobin and neighbouring-tissue genes.
+
+> **Bulk view vs spatial view.** This report is the **pseudobulk** analysis of the hippocampus, in bulk RNA-seq style.
+> The **spatial** analysis covers the same sections at spot level, in every brain region.
+> It has anatomical domains, spatially variable genes, niches, senescence hotspots and DE inside each domain.
+>
+> * Folder: [spatial-transcriptomics](https://github.com/arlindomatias/omics-analyses/tree/main/spatial-transcriptomics).
+> * Report: [GSE325554 spatial report](https://arlindomatias.github.io/omics-analyses/spatial-transcriptomics/GSE325554/reports/report.html).
 """,
         pipeline="""
-1. **prepare**: reads the Space Ranger outputs from `$DATA/GSE325554/GSE325554_RAW`, selects the hippocampal
-   spots of each section, sums their counts (Ensembl gene IDs) and builds a `DESeqDataSetFromMatrix` object.
-2. **differential**: filtering, DESeq2 fit, apeglm-shrunken log2FC and the QC/DE plots.
-3. **kegg_annotation**: downloads the KEGG gene–pathway table once into `cache/kegg/`.
-4. **enrichment**: GSEA (GO, KEGG), pathview maps, STRING network and enrichment.
-5. **sample_qc**: tissue and contamination marker scores, mitochondrial fraction and PCs per sample.
-6. **robustness**: correlation-aware gene-set tests (`limma::camera`) and sensitivity models.
-7. **summary_panel**: the one-page summary figure at the top of this page.
+1. **prepare**: reads the Space Ranger outputs from `$DATA/GSE325554/GSE325554_RAW`.
+   It selects the hippocampal spots of each section and sums their counts by Ensembl gene ID.
+   It builds a `DESeqDataSetFromMatrix` object.
+2. **differential**: filtering, DESeq2 fit, apeglm-shrunken log2FC, and the QC and DE plots.
+3. **kegg_annotation**: downloads the KEGG gene-pathway table once into `cache/kegg/`.
+4. **enrichment**: GSEA of GO and KEGG, pathview maps, STRING network and enrichment.
+5. **sample_qc**: marker scores of tissue and contamination, mitochondrial fraction and PCs per sample.
+6. **robustness**: correlation-aware gene-set tests with `limma::camera`, and sensitivity models.
+7. **summary_panel**: the summary figure at the top of this page.
 8. **report**: this page.
 
-The scripts are shared with the other DE projects (`../../../scripts/de/`); dataset-specific values are in
-`config.yaml`.
+The scripts in `../../../scripts/de/` are shared with the other DE projects.
+Dataset-specific values are in `config.yaml`.
 """,
         filter_text="genes with ≥ 10 pseudobulk counts in at least 2 samples.",
         input_text="""
-The analysis starts from the Visium count matrices deposited in GEO (Space Ranger 1.2.1, spots under the
-tissue × genes). Only the spots of the hippocampus are used (`results/region_spots.csv`,
-`results/pseudobulk_summary.csv`); the figure below shows them on each section. Ensembl gene IDs are used
-as identifiers; symbols are annotation.
+The analysis starts from the Visium count matrices deposited in GEO.
+They come from Space Ranger 1.2.1 and hold the spots under the tissue × genes.
+
+* Only hippocampal spots are used. The figure below shows them on each section.
+* Sources: `results/region_spots.csv` and `results/pseudobulk_summary.csv`.
+* Ensembl gene IDs are the identifiers. Symbols are annotation.
 """,
         upstream_qc="",
         input_table=rules.prepare.output.summary,
-        input_table_caption="Hippocampal spots selected per section and their pseudobulk counts "
-        "(`results/pseudobulk_summary.csv`).",
+        input_table_caption="Hippocampal spots selected per section and their pseudobulk counts. "
+        "Source: `results/pseudobulk_summary.csv`.",
         input_figure=rules.prepare.output.spots_plot,
-        input_figure_caption="Spots under the tissue (blue) and hippocampal spots used for the pseudobulk "
-        "(orange) on the low-resolution H&E image of each section.",
+        input_figure_caption="Spots on the low-resolution H&E image of each section. Blue: spots under the tissue. "
+        "Orange: hippocampal spots used for the pseudobulk.",
     conda:
         ENV_REPORT
     log:

@@ -319,16 +319,59 @@ rule report:
         html="reports/report.html",
     params:
         limitations="""
-- **Smallest design in the repository.** Hippocampus of rats, 3 saline (NC) vs 3 docetaxel (DTX); the docetaxel + edaravone dexborneol group is not used. The deposited metadata give little about dose, schedule, sex or time of collection, so these cannot be stated or modelled (the expression data suggest male animals).
-- **Input is FPKM.** GEO provides only an FPKM table; raw reads are in SRA. The DE step is limma-trend on log2(FPKM + 1). FPKM carries no library-size or count-precision information, depends on the gene-length and composition of each library, and the +1 offset compresses low-expressed genes. This is a screening-level analysis.
-- **No gene reaches FDR significance.** No DEGs are called and the PCA does not separate the groups. With n = 3 per group, "no DEG" means low power, not evidence of no effect. The number of genes passing a nominal p cut-off is not above what chance alone would give, so there is no gene-level signal to interpret, and STRING is skipped.
-- **Mitochondrial share.** The mitochondrial fraction of the FPKM values is high and varies between samples ("Sample composition QC"); the "Sensitivity analyses" section includes it as a covariate. It affects the composition of an FPKM-normalized library and may add noise.
-- **Gene-set results are at null level.** Preranked GSEA returns about as many significant sets under random sample labels as with the real labels (label-permutation check of the audit, audit/2026-12-14, finding AUD-02), and in the "Correlation-aware gene-set tests" section camera finds no set with the within-set correlation and only a few with the less conservative fixed correlation. The reported decrease of integrin/ECM terms and increase of spliceosome/proteasome terms are descriptive, and are not evidence of a docetaxel effect.
-- **Region content not verifiable.** Hippocampal dissection details are not given in the series, so marker scores can flag differences but cannot be interpreted against a protocol.
-- **What the data can support:** that no strong gene-level change is detectable with three animals per group. **What they cannot support:** any pathway-level or gene-level claim for docetaxel.
+- **The design is very small.**
+    - Hippocampus of rats, 3 saline, NC, vs 3 docetaxel, DTX.
+    - The docetaxel + edaravone dexborneol group is not used.
+    - The metadata give little about dose, schedule, sex or time of collection.
+      These cannot be stated or modelled. The expression data suggest male animals.
+- **This is a screening-level analysis, because the input is FPKM.**
+    - GEO provides only an FPKM table. Raw reads are in SRA.
+    - The DE step is limma-trend on log2(FPKM + 1).
+    - FPKM has no library-size or count-precision information.
+      It depends on the gene lengths and composition of each library.
+    - The +1 offset compresses low-expressed genes.
+- **No gene reaches FDR significance.**
+    - No DEGs are called and the PCA does not separate the groups.
+    - With n = 3 per group, "no DEG" means low power. It is not evidence of no effect.
+    - The number of genes passing a nominal p cut-off is not above chance.
+      There is no gene-level signal to interpret, and STRING is skipped.
+- **Mitochondrial share is high and varies between samples.** See "Sample composition QC".
+  "Sensitivity analyses" includes it as a covariate.
+  It affects the composition of an FPKM-normalized library and may add noise.
+- **Gene-set results are at null level.**
+    - Preranked GSEA gives about as many significant sets under random labels as with the real labels.
+      See finding AUD-02 in audit/2026-12-14, a label-permutation check.
+    - camera finds no set with the within-set correlation.
+    - It finds only a few with the less conservative fixed correlation.
+    - Integrin/ECM terms go down and spliceosome/proteasome terms go up.
+      This is descriptive. It is not evidence of a docetaxel effect.
+- **Region content is not verifiable.** The series gives no dissection details.
+  Marker scores can flag differences, but there is no protocol to interpret them against.
+- **What the data can support:** no strong gene-level change is detectable with three animals per group.
+- **What they cannot support:** any pathway-level or gene-level claim for docetaxel.
 """,
         original_study="""
-The GEO series (Liu, Han and colleagues; the series was made public in 2026) states that rat hippocampi from control, docetaxel (DTX) and DTX + edaravone dexborneol groups (three rats each) were sequenced; the authors report that the neuroactive ligand–receptor pathway was involved, that *Dbh*, *Fgb*, *Muc6* and *Tnfrsf9* were up-regulated in the DTX model and linked to the extracellular matrix, and that 14 key genes were validated by RT-qPCR. I could not find a PubMed record that cites this series (searches on PubMed and Europe PMC, December 2026), so the comparison relies on the GEO description; the behavioural/imaging companion paper from the same group, Liu et al. 2023 (Front Neurosci, PMID 37077321), describes the docetaxel rat model but not this RNA-seq data. This re-analysis does not reproduce the highlighted genes: none reaches FDR significance in the FPKM-based limma-trend analysis, and the apparent changes are not larger than chance. Differences are expected from the deposited FPKM input (vs the authors' own processing of the reads), the multiple-testing rule (FDR vs a presumably less stringent filter), the very small n, and possible differences in how the DTX-model and treatment samples were defined.
+**This re-analysis does not reproduce the genes highlighted by the authors.**
+None reaches FDR significance here. The apparent changes are not larger than chance.
+
+**Source:** the GEO description by Liu, Han and colleagues. The series became public in 2026. It states:
+
+* Rat hippocampi from three groups were sequenced, with three rats each.
+  The groups are control, docetaxel, DTX, and DTX + edaravone dexborneol.
+* The neuroactive ligand-receptor pathway was involved.
+* *Dbh*, *Fgb*, *Muc6* and *Tnfrsf9* were up-regulated in the DTX model and linked to the extracellular matrix.
+* RT-qPCR validated 14 key genes.
+
+**Missing data:** no PubMed record citing this series was found. PubMed and Europe PMC were searched in December 2026.
+The comparison relies on the GEO description. A companion paper from the same group covers behaviour and imaging.
+It is Liu et al. 2023, Front Neurosci, PMID 37077321. It describes the docetaxel rat model, but not this RNA-seq data.
+
+**Expected sources of difference:**
+
+* The input is the deposited FPKM table. The authors processed the reads themselves.
+* We control FDR. Their filter was presumably less stringent.
+* The n is very small.
+* The DTX-model and treatment samples may have been defined differently.
 """,
         title=f"{config['dataset']}: differential expression and enrichment",
         subtitle=config["title"],
@@ -337,35 +380,43 @@ The GEO series (Liu, Han and colleagues; the series was made public in 2026) sta
         padj=config["de"]["padj"],
         lfc=config["de"]["lfc"],
         design="""
-Hippocampus of rats treated with docetaxel (**DTX**) or saline (**NC**), n = 3 per group (GEO GSE267844,
-BioProject PRJNA1113364; Illumina). The series also has a docetaxel + edaravone dexborneol group (DTX-ED),
-which is not used here. Strain, sex and age are not given in the GEO record.
+| Item | Value |
+|---|---|
+| Tissue | Hippocampus of rats |
+| **DTX** | Docetaxel, n = 3 |
+| **NC** | Saline, n = 3 |
+| Data | GEO GSE267844, BioProject PRJNA1113364, Illumina |
+| Not used | Docetaxel + edaravone dexborneol, DTX-ED |
+| Missing | Strain, sex and age are not in the GEO record |
 """,
         notes="""
-**Why limma instead of DESeq2.** GEO only provides an FPKM table for this series (the raw reads are only in
-SRA). DESeq2 and voom need raw counts, so this project fits **limma-trend** on log2(FPKM + 1), as
-`../GSE236404` does with its normalized counts: the empirical-Bayes prior variance follows the mean-variance
-trend of the log values. Fold changes and p-values are therefore not numerically comparable to the DESeq2
-results of the other projects, although the cutoffs are the same. With n = 3 per group, power is low.
+**Why limma instead of DESeq2.** GEO only provides an FPKM table for this series. The raw reads are only in SRA.
+
+* DESeq2 and voom need raw counts and library sizes.
+  This project therefore fits **limma-trend** on log2(FPKM + 1).
+* The empirical-Bayes prior variance follows the mean-variance trend of the log values.
+* `../GSE236404` does the same with its normalized counts.
+* Fold changes and p-values are not numerically comparable to the DESeq2 projects. The cutoffs are the same.
+* With n = 3 per group, power is low.
 """,
         pipeline="""
-1. **prepare**: downloads the FPKM table from GEO, takes the samples from its `FPKM.*` columns (DTXmodel =
-   DTX, NC = saline; DTXtreat = DTX-ED is dropped) and builds a `SummarizedExperiment`.
-2. **differential**: filtering, limma-trend fit and the QC/DE plots.
-3. **kegg_annotation**: downloads the KEGG gene–pathway table (`rno`) once into `cache/kegg/`.
-4. **enrichment**: GSEA (GO, KEGG), pathview maps, STRING network and enrichment.
-5. **sample_qc**: tissue and contamination marker scores, mitochondrial fraction and PCs per sample.
-6. **robustness**: correlation-aware gene-set tests (`limma::camera`) and sensitivity models.
-7. **summary_panel**: the one-page summary figure at the top of this page.
+1. **prepare**: downloads the FPKM table from GEO and builds a `SummarizedExperiment`.
+   Samples come from the `FPKM.*` columns. DTXmodel is DTX and NC is saline. DTXtreat, or DTX-ED, is dropped.
+2. **differential**: filtering, limma-trend fit, and the QC and DE plots.
+3. **kegg_annotation**: downloads the KEGG gene-pathway table `rno` once into `cache/kegg/`.
+4. **enrichment**: GSEA of GO and KEGG, pathview maps, STRING network and enrichment.
+5. **sample_qc**: marker scores of tissue and contamination, mitochondrial fraction and PCs per sample.
+6. **robustness**: correlation-aware gene-set tests with `limma::camera`, and sensitivity models.
+7. **summary_panel**: the summary figure at the top of this page.
 8. **report**: this page.
 
-The scripts are shared with the other DE projects (`../../../scripts/de/`); dataset-specific values are in
-`config.yaml`.
+The scripts in `../../../scripts/de/` are shared with the other DE projects.
+Dataset-specific values are in `config.yaml`.
 """,
-        filter_text="genes with FPKM ≥ 1 in at least 3 samples (the group size).",
+        filter_text="genes with FPKM ≥ 1 in at least 3 samples, the group size.",
         input_text="""
-The analysis starts from the FPKM table deposited by the authors in GEO (Ensembl rat gene IDs × samples),
-so raw reads are not processed here. Ensembl gene IDs are used as identifiers; symbols are annotation.
+The analysis starts from the FPKM table deposited in GEO, Ensembl rat gene IDs × samples.
+Raw reads are not processed here. Ensembl gene IDs are the identifiers. Symbols are annotation.
 """,
         upstream_qc="",
     conda:
