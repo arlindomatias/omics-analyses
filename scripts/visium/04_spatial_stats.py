@@ -15,6 +15,7 @@ from common import *  # noqa: E402,F401,F403
 
 import anndata as ad  # noqa: E402
 import squidpy as sq  # noqa: E402
+from statsmodels.stats.multitest import multipletests  # noqa: E402
 
 cfg, log = setup(snakemake)  # noqa: F821
 scfg = cfg["spatial"]
@@ -33,7 +34,10 @@ for s in samples:
     sub = adata[adata.obs["sample"] == s].copy()
     sq.gr.spatial_neighbors(sub, coord_type="grid", n_neighs=6, n_rings=scfg["n_rings"])
     sq.gr.spatial_autocorr(sub, mode="moran", genes=genes, n_perms=None, n_jobs=1)
-    m = sub.uns["moranI"][["I", "pval_norm_fdr_bh"]].rename(columns={"I": f"I_{s}", "pval_norm_fdr_bh": f"fdr_{s}"})
+    m = sub.uns["moranI"][["I", "pval_norm"]].copy()
+    ok = m["pval_norm"].notna()   # a gene without expression in the section has no I; one NaN makes every squidpy FDR NaN
+    m.loc[ok, "fdr"] = multipletests(m.loc[ok, "pval_norm"], method="fdr_bh")[1]
+    m = m[["I", "fdr"]].rename(columns={"I": f"I_{s}", "fdr": f"fdr_{s}"})
     res.append(m)
     log.info("%s: Moran's I computed for %d genes (median I %.3f)", s, len(m), m[f"I_{s}"].median())
 svg = pd.concat(res, axis=1)
