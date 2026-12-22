@@ -1,69 +1,11 @@
-# GSE27422: cyclophosphamide and mouse peripheral blood leukocytes (two-colour microarray)
+# Cyclophosphamide and mouse blood leukocytes (GSE27422)
 
-Differential expression of peripheral blood leukocytes (PBL) of DBA/2 mice, untreated vs 1, 2 and 5 days after
-a single dose of cyclophosphamide (CTX, 83 mg/kg i.p.), from the raw GenePix files deposited in GEO.
-[HTML report](reports/report.html).
+Peripheral blood leukocytes of DBA/2 mice, untreated vs 1, 2 and 5 days after one dose of cyclophosphamide (CTX, 83 mg/kg i.p.).
+The analysis starts from the raw two-colour GenePix files in GEO.
 
-## The paper
+**Report:** [Leukocytes after cyclophosphamide](https://arlindomatias.github.io/omics-analyses/microarray/GSE27422/reports/report.html)
 
-Moschella F, Valentini M, Aricò E, Macchia I, Sestili P, D'Urso MT, Alessandri C, Belardelli F, Proietti E.
-*Unraveling cancer chemoimmunotherapy mechanisms by gene and protein expression profiling of responses to
-cyclophosphamide.* Cancer Res 71 (2011) 3528–39,
-[doi:10.1158/0008-5472.CAN-10-4523](https://doi.org/10.1158/0008-5472.CAN-10-4523), PMID 21444678.
-GSE27422 is the blood part of SuperSeries GSE27440 (bone marrow and spleen are separate series).
-
-- CTX modulated gene expression **early and transiently**: danger signals, pattern-recognition receptors,
-  inflammatory mediators, growth factors, cytokines, chemokines and receptors, and a **Th17-related
-  signature** (with more Th17, Th1 and activated CD25⁺CD4⁺Foxp3⁻ T cells).
-- The authors place the best time for adoptive immunotherapy at about **day 1** after CTX.
-- Authors' processing (GEO): LOWESS normalization of background-subtracted log2(Cy5/Cy3) in BRB-ArrayTools.
-
-## Design and data
-
-| | |
-|---|---|
-| Platform | GPL13209, MICROCRIBI Mouse 13K oligo array (Operon v1.1), spotted, 13,443 probes, 32 print-tip blocks (31 × 30) |
-| Hybridization | Two-colour, **common reference**: sample in Cy5 (red), pool of untreated bone-marrow RNA in Cy3 (green) |
-| Scanner | GenePix 4200A, GenePix Pro 6.0 (`.gpr`) |
-| Groups | CTRL 4, CTX_D1 4, CTX_D2 4, CTX_D5 3 slides (one mouse per slide; day 5 replicate 2 is missing) |
-
-**GEO shows 30 samples, but there are 15 slides.** Every probe is printed twice on each slide (same block, 15
-rows apart), and GEO lists each slide twice ("Technical Replicate 1/2", files `_a`/`_b`): both GSMs carry the
-**same `.gpr` file** (checked: 15/15 identical), and their VALUE columns are spot 1 and spot 2. This pipeline
-reads each slide once and models the duplicate spots with `duplicateCorrelation`; using the 30 GSMs as samples
-would be pseudo-replication. GEO also says the reference channel was "treated with 83 mg/kg
-cyclophosphamide" in the treatment-protocol field, but describes it as a pool of **untreated** bone marrow;
-the latter is taken as correct.
-
-Raw files: `$DATA/GSE27422/GSE27422_RAW/*.gpr.gz` (30 files, 96 MB; downloaded by `prepare` when missing).
-
-## Pipeline
-
-| Rule | Script | Output |
-|---|---|---|
-| `prepare` | `../../scripts/microarray/01_prepare_genepix.R` | `data/rg_raw.rds`, `data/colData.csv`, `data/probe_annotation.csv`, `data/geo_values.csv`, `results/arrays.tsv` |
-| `differential` | `../../scripts/microarray/02_differential_expression.R` | `results/de_<contrast>.csv`, `de_any_time.csv`, `de_summary.tsv`, `probe_filter.tsv`, `geo_value_check.tsv`, `normalized_M.csv`, QC/DE plots |
-| `kegg_annotation` | (curl) | `cache/kegg/mmu_*.tsv` |
-| `enrichment` | `../../scripts/microarray/03_enrichment.R` | `results/GSEA_GO_<contrast>.csv`, `GSEA_KEGG_<contrast>.csv`, `enrichment_STRING.csv`, `edges_PPI.csv`, `nodes_PPI.csv`, plots |
-| `report` | `../../scripts/microarray/report.py` | `reports/report.html` |
-
-Methods (all values in `config.yaml`):
-
-1. GenePix median foreground/background; spots with flag ≤ −50 get weight 0.
-2. Probe annotation: `.gpr` ID = platform Description; RefSeq (GB_LIST) → Entrez/symbol with `org.Mm.eg.db`,
-   exact gene-name match as fallback (10,173 + 751 of 13,443 probes).
-3. `backgroundCorrect(normexp, offset = 50)`, `normalizeWithinArrays(printtiploess)`,
-   `normalizeBetweenArrays(scale)`.
-4. Filter: Entrez ID and A above the 95th percentile of the empty spots (A = 7.0) in ≥ 3 arrays → 10,326 probes
-   (9,846 genes).
-5. limma on M with `~ 0 + group`, duplicate spots via `duplicateCorrelation` (consensus 0.33), contrasts
-   CTX_Dx − CTRL, `eBayes(trend = TRUE, robust = TRUE)` (the residual SD falls with intensity, r = −0.66), plus
-   an F-test across the three contrasts.
-6. DE probe: FDR < 0.05 and |log2FC| > 1 (fallback to unadjusted p < 0.01 only if a contrast has no probe at FDR < 0.05).
-7. GSEA (GO, KEGG) per contrast on the moderated t (one probe per Entrez ID, largest |t|); STRING v12
-   (score ≥ 700) and pathview for the primary contrast (CTX_D1).
-
-## Results (2026-11-21)
+## Results
 
 | Contrast | Probes FDR < 0.05 | DE up | DE down | GSEA GO / KEGG |
 |---|---|---|---|---|
@@ -72,23 +14,68 @@ Methods (all values in `config.yaml`):
 | CTX_D5 vs CTRL | 189 | 9 | 21 | 22 / 3 |
 | F-test (any) | 1,905 | | | |
 
-- PCA: D1 and D2 separate from the controls, D5 is back with them (early, transient response, as in the paper).
-- D2 up: myeloid/neutrophil and inflammatory genes (*S100a9*, *Csf3r*, *Trem1*, *Il1rn*, *Chi3l1*, *Lrg1*,
-  *Fpr2*, *Clec7a*, *Stat3*). D5 down: NK and B-cell genes (*Klrd1*, *Nkg7*, *Klra3*, *Ms4a1*, *Cd22*);
-  GSEA D5: NK cytotoxicity and antigen presentation down. *Il17a* is higher at D1–D2 (paper's Th17 signature).
-- Some strongly "DE" probes have non-blood gene names (e.g. *Lce1d*, *Fgf4*, *Myf6*, *Klk11*) at high
-  intensity: probably cross-hybridization or outdated Operon v1.1 annotation; interpret single genes with care.
-- Our probe-level M agrees with the authors' GEO values (Pearson 0.89–0.97 per array).
-- GSEA finds few sets at D1/D2 although many probes are DE: the array covers ~9.8 k genes, and much of the
-  D1/D2 change is small in fold change.
+- **The response is early and transient**, as in the paper. On the PCA, days 1 and 2 separate from the controls and day 5
+  is back with them.
+- **Day 2, up:** myeloid and inflammatory genes (*S100a9*, *Csf3r*, *Trem1*, *Il1rn*, *Chi3l1*, *Lrg1*, *Fpr2*, *Clec7a*, *Stat3*).
+- **Day 5, down:** NK and B-cell genes (*Klrd1*, *Nkg7*, *Klra3*, *Ms4a1*, *Cd22*), NK cytotoxicity and antigen presentation.
+- *Il17a* is higher at days 1 and 2, in line with the Th17 signature of the paper.
+- **Interpret single genes with care.** Some strong probes have non-blood gene names (*Lce1d*, *Fgf4*, *Myf6*, *Klk11*).
+  Cross-hybridization or outdated annotation is likely.
+- GSEA finds few sets at days 1 and 2. The array covers about 9,800 genes, and many changes are small.
+- Probe values agree with the authors' GEO values: Pearson 0.89 to 0.97 per array.
+
+## Design
+
+| | |
+|---|---|
+| Platform | GPL13209, MICROCRIBI Mouse 13K oligo array, 13,443 probes, 32 print-tip blocks |
+| Channels | Sample in Cy5, common reference in Cy3: a pool of untreated bone-marrow RNA |
+| Scanner | GenePix 4200A, GenePix Pro 6.0 |
+| Slides | CTRL 4, CTX_D1 4, CTX_D2 4, CTX_D5 3; one mouse per slide, day 5 replicate 2 is missing |
+
+- **GEO shows 30 samples, but there are 15 slides.** Every probe is printed twice per slide, and GEO lists each slide twice
+  with the same `.gpr` file. Using the 30 as samples would be pseudo-replication. Each slide is read once here.
+- GEO also calls the reference pool "treated" in one field. The description as untreated is taken as correct.
+
+## Methods
+
+Scripts are in [`../../scripts/microarray/`](../../scripts/microarray), settings in `config.yaml`.
+
+| Rule | Script | Main outputs |
+|---|---|---|
+| `prepare` | `01_prepare_genepix.R` | `data/rg_raw.rds`, `data/colData.csv`, `data/probe_annotation.csv`, `results/arrays.tsv` |
+| `differential` | `02_differential_expression.R` | `results/de_<contrast>.csv`, `results/de_any_time.csv`, `results/de_summary.tsv` |
+| `kegg_annotation` | curl | `cache/kegg/mmu_*.tsv` |
+| `enrichment` | `03_enrichment.R` | `results/GSEA_{GO,KEGG}_<contrast>.csv`, `results/enrichment_STRING.csv`, PPI tables |
+| `report` | `report.py` | `reports/report.html` |
+
+1. **Annotation.** RefSeq to Entrez with `org.Mm.eg.db`, then exact gene name: 10,173 + 751 of 13,443 probes.
+2. **Normalization.** `normexp` background with offset 50, print-tip loess, then scale between arrays. Flagged spots get weight 0.
+3. **Filter.** Entrez ID, and intensity above the 95th percentile of the empty spots in 3 arrays: 10,326 probes, 9,846 genes.
+4. **limma.** `~ 0 + group`, `duplicateCorrelation` for the duplicate spots, `eBayes(trend = TRUE, robust = TRUE)`, and an
+   F-test across the contrasts.
+5. **DE probes.** FDR < 0.05 and |log2FC| > 1. If a contrast has no probe at that FDR, unadjusted p < 0.01 is used.
+6. **Enrichment.** GSEA on the moderated t, one probe per gene. STRING v12 (score ≥ 700) and pathview for day 1.
 
 ## Running
 
+Raw files, 96 MB, are downloaded to `$DATA/GSE27422/GSE27422_RAW` when missing. Enrichment needs internet access.
+
 ```bash
-conda activate genomic-variants     # Snakemake 9
-export DATA=/path/to/datasets   # raw files under $DATA/GSE27422/GSE27422_RAW
-snakemake -n --use-conda
+export DATA=/path/to/large/storage
+snakemake -n --use-conda             # dry-run
 snakemake --use-conda --cores 2
 ```
 
 Changing `de:` or `arrays:` in `config.yaml` does not trigger a rerun: use `--forcerun differential`.
+
+## The paper
+
+Moschella F et al. *Unraveling cancer chemoimmunotherapy mechanisms by gene and protein expression profiling of responses to
+cyclophosphamide.* Cancer Res 2011;71:3528–39, [doi:10.1158/0008-5472.CAN-10-4523](https://doi.org/10.1158/0008-5472.CAN-10-4523),
+PMID 21444678. Please cite it when using these data. GSE27422 is the blood part of SuperSeries GSE27440.
+
+- CTX changed gene expression early and transiently: danger signals, inflammatory mediators, cytokines, chemokines and a
+  Th17-related signature.
+- The authors place the best time for adoptive immunotherapy at about day 1 after CTX.
+- They normalized with LOWESS in BRB-ArrayTools.
