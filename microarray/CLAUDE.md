@@ -28,7 +28,7 @@ Shared scripts (`scripts/`): `html_report.py` (**copy of bulk-rna-seq's, keep id
 
 Rules inherited from bulk-rna-seq: dataset values only in `config.yaml`; scripts run only through Snakemake
 (`script:`); every rule has a `log:`; figure code wrapped in `# <figure name="<plot stem>">` / `# </figure>`;
-reports end with `Report.appendix()` and compute every number from the tables; `*.rds`, `CLAUDE*`, `logs/`,
+reports end with `Report.appendix()` and compute every number from the tables; `*.rds`, `logs/`,
 `cache/`, `.snakemake/`, `*.tar`, `*.gpr*` are git-ignored; all text in files in English.
 
 Env `microarray` = the bulk-rna-seq `rna-seq` pin (GSE178812) renamed; it already has limma, statmod,
