@@ -60,7 +60,7 @@ Rules:
 - Reports are published with GitHub Pages (branch `main`, root, `.nojekyll`):
   `https://arlindomatias.github.io/spatial-transcriptomics/<project>/reports/report.html`. Commit the rebuilt
   `report.html` together with the results it describes.
-- `*.h5ad`, `logs/` and `CLAUDE*` are git-ignored; tables and plots are versioned.
+- `*.h5ad` and `logs/` are git-ignored; tables, plots and `CLAUDE.md` are versioned.
 - All text written to files is in English.
 
 Analysis decisions in GSE325554 (keep unless the user asks otherwise):

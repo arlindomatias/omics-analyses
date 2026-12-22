@@ -444,5 +444,5 @@ and D20-6409 (chemotherapy) is the worst sample (see QC decisions). Cell types c
 - Raw counts stay in `layers["counts"]`; DE uses counts, plots/annotation use log-normalized `X`.
 - Set random seeds (`random_state`) for PCA/Harmony/UMAP/Leiden.
 - Ask before changing QC thresholds, sample selection, or the annotation model, since they change all downstream results.
-- Never commit h5ad/mtx/large result files; `CLAUDE*` is git-ignored (this file stays local).
+- Never commit h5ad/mtx/large result files; `CLAUDE.md` is versioned.
 - Only touch files inside this repository (and read-only access to `$DATA`).

@@ -1,6 +1,6 @@
 # omics-analyses
 
-Public analyses of the side effects of chemotherapy, one folder per data type. Local notes (git-ignored, like every `CLAUDE*`).
+Public analyses of the side effects of chemotherapy, one folder per data type. Working notes (versioned, like every `CLAUDE.md`).
 
 | Folder | Projects | Notes |
 |---|---|---|

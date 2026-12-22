@@ -89,7 +89,7 @@ Other conventions shared by all projects:
   Every rule has a `log:` under `logs/`.
 - Dataset-specific values (groups, covariates, excluded samples, filters, cutoffs, pathways) live in
   `config.yaml`, not in scripts.
-- `*.rds` and `CLAUDE*` are git-ignored; tables and plots are versioned.
+- `*.rds` files are git-ignored; tables, plots and `CLAUDE.md` are versioned.
 - All text written to files is in English.
 
 ## Running

@@ -47,7 +47,7 @@ Rules (inherited from bulk-rna-seq):
 - Every rule has a `log:`; `reports/report.html` is in `rule all`; figure code is wrapped in
   `# <figure name="<plot stem>">` / `# </figure>` and passed to the report as `code`.
 - Reports end with `Report.appendix()`; numbers in the report are computed from the tables, never hard-coded.
-- `*.rds`, `CLAUDE*`, `logs/`, `cache/`, `.snakemake/` are git-ignored; tables and plots are versioned.
+- `*.rds`, `logs/`, `cache/`, `.snakemake/` are git-ignored; tables, plots and `CLAUDE.md` are versioned.
 - All text written to files is in English.
 
 ## Running
