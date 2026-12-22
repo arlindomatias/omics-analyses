@@ -1,6 +1,6 @@
 
-conda list (~/github/spatial_transcriptomics/GSE325554/.snakemake/conda/fccd2973d4fb8ad65e1929b6013655e8_):
-# packages in environment at ~/github/spatial_transcriptomics/GSE325554/.snakemake/conda/fccd2973d4fb8ad65e1929b6013655e8_:
+conda list (~/github/omics-analyses/spatial-transcriptomics/GSE325554/.snakemake/conda/31c11cebc7989ac3194cd4b7377ab6bf_):
+# packages in environment at ~/github/omics-analyses/spatial-transcriptomics/GSE325554/.snakemake/conda/31c11cebc7989ac3194cd4b7377ab6bf_:
 #
 # Name                              Version          Build                               Channel
 _openmp_mutex                       4.5              8_kmp_llvm                          conda-forge

@@ -206,7 +206,7 @@ rule session_info:
     shell:
         """
         (python -c "import scanpy; scanpy.logging.print_versions()" 2>/dev/null || true;
-         echo; echo "conda list ($CONDA_PREFIX):"; conda list -p "$CONDA_PREFIX") > {output} 2> {log}
+         echo; echo "conda list ($CONDA_PREFIX):"; conda list -p "$CONDA_PREFIX") 2> {log} | sed "s|$HOME|~|g" > {output}
         """
 
 

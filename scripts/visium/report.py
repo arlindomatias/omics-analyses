@@ -261,6 +261,9 @@ Within each domain, all tested genes are ranked by the Wilcoxon statistic, {trt}
 * Method: preranked GSEA with gseapy, {ecfg['permutations']} permutations.
 * Set size: {ecfg['min_size']} to {ecfg['max_size']} genes.
 * Collections: MSigDB mouse Hallmark and GO biological process, release {ecfg['msigdb_release']}.
+* Order: gene sets are ranked by FDR. Ties are ranked by absolute NES.
+* The GO figure shows the top {ecfg['top_n_plot']} results in each direction, pooled over domains.
+* Blank cells: the set was not tested in that domain, because its size there is outside the limits.
 """)
 cnt = (gsea[gsea["fdr"] < fdr].assign(direction=lambda x: (x["NES"] > 0).map({True: f"up in {trt}", False: f"down in {trt}"}))
        .groupby(["collection", "domain", "direction"]).size().unstack(fill_value=0).reset_index())
@@ -268,7 +271,8 @@ r.table(cnt, f"Gene sets at FDR < {fdr} per domain. Source: `results/gsea.csv`."
 r.figure(f"{P}/gsea_hallmark.png", "Hallmark NES per domain.")
 r.figure(f"{P}/gsea_go.png", "Top GO biological process terms per domain.")
 if main in set(gsea["domain"]):
-    g = gsea[(gsea["domain"] == main) & (gsea["fdr"] < fdr)].sort_values("fdr")
+    g = gsea[(gsea["domain"] == main) & (gsea["fdr"] < fdr)]
+    g = g.assign(abs_nes=g["NES"].abs()).sort_values(["fdr", "abs_nes", "term"], ascending=[True, False, True])
     r.table(g[["collection", "term", "NES", "fdr", "tag_pct"]].head(30), f"Gene sets at FDR < {fdr} in the {main}, top 30.")
 
 # ---------------------------------------------------------------- interpretation

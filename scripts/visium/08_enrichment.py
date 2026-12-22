@@ -41,7 +41,11 @@ for coll in ecfg["gsea_collections"]:
         log.info("%s / %s: %d sets, %d at FDR < %g (%d up, %d down)", coll, dom, len(r), (r["fdr"] < ecfg["fdr"]).sum(),
                  ecfg["fdr"], ((r["fdr"] < ecfg["fdr"]) & (r["NES"] > 0)).sum(),
                  ((r["fdr"] < ecfg["fdr"]) & (r["NES"] < 0)).sum())
-res = pd.concat(res, ignore_index=True).sort_values(["collection", "domain", "fdr", "pvalue"])
+res = pd.concat(res, ignore_index=True)
+# many sets tie at FDR = 0: ties are ordered by |NES|, then by name
+res["abs_nes"] = res["NES"].abs()
+res = res.sort_values(["collection", "domain", "fdr", "pvalue", "abs_nes", "term"],
+                      ascending=[True, True, True, True, False, True])
 
 
 def short(t, n=48):
@@ -51,13 +55,13 @@ def short(t, n=48):
 
 def heat(coll, path, title, top_n):
     d = res[res["collection"] == coll]
-    sig = d[d["fdr"] < ecfg["fdr"]]
+    sig = d[d["fdr"] < ecfg["fdr"]].sort_values(["fdr", "abs_nes", "term"], ascending=[True, False, True])
     if coll == "hallmark":
         terms = sig["term"].unique().tolist()
     else:  # top terms by FDR in each direction, pooled over domains
         terms = list(dict.fromkeys(
-            sig[sig["NES"] > 0].sort_values("fdr")["term"].head(top_n).tolist()
-            + sig[sig["NES"] < 0].sort_values("fdr")["term"].head(top_n).tolist()))
+            sig[sig["NES"] > 0]["term"].head(top_n).tolist()
+            + sig[sig["NES"] < 0]["term"].head(top_n).tolist()))
     fig_h = 1.5 + 0.28 * max(len(terms), 1)
     fig, ax = plt.subplots(figsize=(1.8 + 0.7 * len(doms) + 3.2, fig_h))
     if not terms:
@@ -90,4 +94,4 @@ heat("hallmark", out.hallmark, "Hallmark GSEA per domain", None)
 heat("go_bp", out.go, "GO biological process: top terms", ecfg["top_n_plot"])
 # </figure>
 
-write_csv(res, out.table)
+write_csv(res.drop(columns="abs_nes"), out.table)

@@ -25,7 +25,7 @@ hippocampus pseudobulk of the same sections is in the
 | `signatures` | `05_signatures.py` | Per-spot scores: cell types, reactive astrocytes, disease-associated microglia, SenMayo, Reactome senescence, inflammatory response | `results/signature_scores.csv`, `plots/signatures_*.png` |
 | `niches_hotspots` | `07_niches_hotspots.py` | Niches = k-means of the neighbourhood (2 rings) cell-type profile; Getis-Ord Gi* hotspots of the signatures | `results/niches.csv`, `results/niche_frequencies.csv`, `results/hotspots.csv` |
 | `spatial_de` | `06_spatial_de.py` | PTX vs Ctrl spot by spot inside each domain (Wilcoxon), after depth equalization; DEG = padj < 0.05, \|log2FC\| > 0.25 and the same direction in all four PTX–Ctrl section pairs | `results/spatial_de.csv`, `results/spatial_de_summary.csv` |
-| `enrichment` | `08_enrichment.py` | GSEA preranked per domain (Hallmark, GO BP) on the Wilcoxon statistic | `results/gsea.csv`, `plots/gsea_*.png` |
+| `enrichment` | `08_enrichment.py` | GSEA preranked per domain (Hallmark, GO BP) on the Wilcoxon statistic; sets ranked by FDR, then by absolute NES | `results/gsea.csv`, `plots/gsea_*.png` |
 | `session_info`, `report` | `report.py` | Package versions and the HTML report | `reports/sessionInfo.txt`, `reports/report.html` |
 
 ## Key decisions
