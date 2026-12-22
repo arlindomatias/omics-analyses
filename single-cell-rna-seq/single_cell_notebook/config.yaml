@@ -224,3 +224,100 @@ velocity:
   check_dynamical: true                            # also run the dynamical model and report it as a check
   n_jobs: 4
   formula: "~ batch + condition"
+
+# HTML report (scripts/single_cell/report.py of the repository): project-specific text. Not read by the notebooks.
+report:
+  title: "GSE216146: cisplatin chemobrain at single-cell resolution"
+  subtitle: Mouse hippocampus and choroid plexus, cisplatin vs PBS, 10x single-cell RNA-seq
+  code_notebooks: notebooks/*.ipynb                # source of the code shown above each figure
+  envs: [envs/single-cell.yaml, envs/velocity.yaml]
+  bias_cell_type: Neuron                           # authors' label, QC bias warning
+  composition_focus: [Neuroblast, Neuron, Microglia]
+  volcanos: [Endothelial, Microglia, Oligodendrocyte]
+  hallmark_cell_types: [Endothelial, Microglia, Oligodendrocyte, Astrocyte]
+  highlight_genes:                                 # must be clean hits; the script checks it
+    Endothelial: [Vwf, Igfbp3, Phlda3, Vcam1, Adm, Serpine2, Mt1, Mt2]
+    Oligodendrocyte: [Itgad, Gstp1, Gstm1]
+    Astrocyte: [Etnppl, Agt]
+  senescence_focus:                                # score, statistic, cell type
+    - [senmayo, frac_high, Endothelial]
+    - [senepy_universal, frac_high, Microglia]
+  summary: |
+    * **Endothelium gives the most consistent signal.** The SenMayo senescence set is enriched. The p53 target *Phlda3* rises.
+    * **Microglia show an inflammatory profile.** Interferon, TNF and complement gene sets go up.
+    * **All results are exploratory.** There are three samples per group. No composition, senescence-score or
+      pseudotime test reaches FDR < 0.05.
+  design: |
+    | Item | Value |
+    |---|---|
+    | Data | GEO [GSE216146](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE216146), 10x single-cell RNA-seq |
+    | **Chemotherapy** | Cisplatin, no stimulation (`CN`), **n = 3** |
+    | **Control** | PBS, no stimulation (`PN`), **n = 3** |
+    | Batches | D20: one sample per group. D21: two samples per group |
+    | Unit of replication | The sample, never the cell |
+    | **Not** used | Samples with gamma sensory stimulation (`PS`, `CS`) |
+  pipeline: |
+    1. **01_qc**: reads the GEO counts, filters cells and genes per sample.
+    2. **02_integration_clustering**: PCA, Harmony by sample, Leiden clusters and UMAP.
+    3. **03_annotation**: cell types from CellTypist, markers and the authors' labels.
+    4. **04_composition**: cell-type proportions per sample.
+    5. **05_pseudobulk_de**: differential expression per cell type, with PyDESeq2.
+    6. **06_enrichment**: preranked GSEA, including SenMayo.
+    7. **07_senescence**: senescence scores per cell, tested per sample.
+    8. **08_cell_communication**: ligand-receptor inference, with LIANA+.
+    9. **09_pseudotime**: oligodendrocyte maturation, with PAGA and diffusion pseudotime.
+    10. **10_velocity**: RNA velocity of the same lineage, with scVelo.
+  qc_notes: |
+    The authors had already removed doublets.
+    Batch D20 has lower quality. Its mitochondrial fraction is higher, so its cutoff is higher.
+  bias_notes: |
+    * Neurons have more mitochondrial reads than glia, and glia set the cutoff.
+    * QC also removes more microglia after cisplatin. The ribosomal filter removes most of them.
+    * That filter trims cells with many ribosomal reads. Translation changes in microglia may be underestimated.
+  integration_notes: |
+    Before Harmony, D20 cells form separate islands. After it, the samples mix.
+  annotation_notes: |
+    * **Tissue:** hippocampus and choroid plexus. There are dentate granule neurons, neuroblasts and Cajal-Retzius cells.
+    * **Ambient RNA:** the choroid plexus gene *Ttr* appears in every cell type. It is flagged, not reported as a hit.
+  composition_notes: |
+    * **Neuroblasts:** all three cisplatin samples are below all three controls. QC does not explain this.
+      Before QC they are 0.2 to 0.6% of the cells after cisplatin, and 1.4 to 1.8% in controls.
+      These values come from the authors' labels in the GEO metadata.
+    * This fits reduced hippocampal neurogenesis. Dissection differences may also contribute.
+    * **Neurons:** QC bias explains at least part of the difference.
+    * **Microglia:** the difference goes away without choroid plexus. One sample, D21-2750, is 41% choroid plexus.
+  de_notes: |
+    > *Rbm3* is up in four cell types. It responds to cold.
+    > Handling temperature or hypothermia could cause this.
+  enrichment_notes: |
+    The p53 pathway rises in endothelium, microglia and oligodendrocytes. This fits the DNA damage that cisplatin causes.
+
+    > Translation terms lead the GO results in microglia, border-associated macrophages and mural cells.
+    > Ribosomal genes are sensitive to technical effects. Read these terms with care.
+  communication_notes: |
+    * **Endothelium to microglia, up:** *Vwf* and *Serpine2* to *Lrp1*, *Adm* to *Gpr84*.
+    * **Border-associated macrophages to microglia and OPC, down:** *Bmp2* to *Bmpr1b/Bmpr2*.
+    * **Integrin signals to oligodendrocytes, down:** *Vcam1*, *Col4a1* and *Timp2* to *Itgb1* complexes.
+  pseudotime_notes: |
+    * The trajectory goes from newly formed to mature oligodendrocytes.
+    * OPC are not part of it. PAGA does not connect them to oligodendrocytes.
+    * The balance between the two mature states may shift towards Oligodendrocyte 1.
+    * The stage fractions depend on each other. They are not separate findings.
+  velocity_notes: |
+    * Both orders place Oligodendrocyte 2 at the end.
+    * Velocity starts in Oligodendrocyte 1, not in the newly formed cells.
+    * The dynamical model reverses the order. It is kept only as a check.
+    * The spliced and unspliced counts come from the authors' processed object.
+  interpretation: |
+    **What the data support.** Endothelial cells show the most consistent response to cisplatin.
+    DE, Hallmark p53 and SenMayo point the same way.
+    Based on this, vascular activation with senescence-like features is a hypothesis to test. The data do not prove senescence.
+
+    * **Few samples:** three per group, in two batches of different quality. Most p-values are nominal.
+    * **QC bias:** many neurons are lost, more after cisplatin. Neuron composition and DE should not be interpreted.
+    * **Ambient RNA:** it was flagged, not removed. No empty droplets are available.
+    * **Dissection:** the amount of choroid plexus and neurons varies between samples.
+    * **Shared data:** most steps use the same cells. Agreement between them is not replication.
+  links: |
+    Related report: [GSE216146, sample pseudobulk](../../../bulk-rna-seq/analysis_from_geo_data/GSE216146/reports/report.html).
+    It uses the same dataset, so it is not an independent replication.

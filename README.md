@@ -31,6 +31,7 @@ The meta-analysis in `bulk-rna-seq/` uses only the bulk and pseudobulk RNA-seq p
 | MicroRNA: GSE260661 | [Plasma microRNAs and neuropathy](https://arlindomatias.github.io/omics-analyses/micro-rna-seq/GSE260661/reports/report.html) |
 | Microarray: GSE27422 | [Leukocytes after cyclophosphamide](https://arlindomatias.github.io/omics-analyses/microarray/GSE27422/reports/report.html) |
 | Spatial: GSE325554 | [Spatial transcriptomics of the mouse brain](https://arlindomatias.github.io/omics-analyses/spatial-transcriptomics/GSE325554/reports/report.html) |
+| Single-cell: GSE216146 | [Cisplatin chemobrain at single-cell resolution](https://arlindomatias.github.io/omics-analyses/single-cell-rna-seq/single_cell_notebook/reports/report.html) |
 
 The single-cell results are described in the [project README](single-cell-rna-seq/single_cell_notebook/README.md).
 
