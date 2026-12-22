@@ -15,6 +15,8 @@ The analysis is a set of numbered Jupyter notebooks that run top to bottom. All 
 > **exploratory**: few of them pass multiple-testing correction, and the text below reports nominal p-values when
 > FDR is not reached.
 
+**Report:** [HTML report with all results](https://arlindomatias.github.io/omics-analyses/single-cell-rna-seq/single_cell_notebook/reports/report.html).
+
 ## Dataset
 
 GEO series GSE216146 ("Gamma entrainment using sensory stimuli alleviate chemo brain pathology and cognitive
@@ -192,6 +194,15 @@ jupyter lab   # from single_cell_notebook/; run the notebooks in order, 10_veloc
 Headless runs: `jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=single-cell
 notebooks/01_qc.ipynb`. On an 8-core, 15 GB machine the full chain takes about 15 minutes.
 
+### Report
+
+The report is built from the tables in `results/` and the figures in `plots/`. It does not run any notebook.
+It needs pandas, markdown and pyyaml. Its text is in the `report` section of `config.yaml`.
+
+```bash
+python ../../scripts/single_cell/report.py   # from single_cell_notebook/; writes reports/report.html
+```
+
 ## Layout
 
 ```
@@ -202,6 +213,7 @@ single_cell_notebook/
 ├── data/                  SenMayo gene set (with source); .h5ad checkpoints (not versioned)
 ├── results/               tables; de/, enrichment/ and communication/ hold one file per cell type or analysis
 ├── plots/                 all figures
+├── reports/               report.html
 ├── envs/                  single-cell.yaml (01 to 09) and velocity.yaml (10)
 └── cache/                 downloaded gene sets (not versioned)
 ```

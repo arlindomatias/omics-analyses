@@ -132,6 +132,7 @@ Snakemake workflow. Do not create a Snakefile or batch runners; the notebooks ar
 - `data/`: `.h5ad` checkpoints (git-ignored, config key `objects_dir`) and the SenMayo gene set (tracked)
 - `results/`: tables, tracked; `de/`, `enrichment/`, `communication/` inside it
 - `plots/`: all figures, tracked; the README links to them
+- `reports/`: `report.html`, tracked (see Report)
 - `envs/`: `single-cell.yaml`, `velocity.yaml`; `cache/gene_sets/`: Enrichr libraries (git-ignored)
 
 ## Standardization (2026-12-18)
@@ -143,6 +144,14 @@ Snakemake workflow. Do not create a Snakefile or batch runners; the notebooks ar
 - Backup: `~/backup-single-cell-2026-12-18/` (bundle, untracked files, checksums, table of moves).
 - **On hold (user decision 2026-12-18), only when the user asks:** recreate the two envs, write their locks, run the 10 notebooks and compare the tables with the tracked ones.
   02, 03, 05, 06 and 10 have no saved outputs.
+
+## Report (2026-12-22)
+- `reports/report.html`, built by the repository-level `scripts/single_cell/report.py` (same model as the other `report.py`, user request).
+  Run from this folder: `python ../../scripts/single_cell/report.py`. Needs pandas, markdown and pyyaml (the conda `base` env has them).
+- No Snakefile: the script reads `config.yaml` directly. It runs no notebook, only reads `results/`, `plots/` and the notebook code.
+- Project text is in the `report:` section of `config.yaml`. Some numbers there are typed by hand: check them if the results change.
+- The neuroblast fractions before QC come from the GEO metadata, not from `results/`.
+- Published with GitHub Pages and listed in the root README. Commit the rebuilt report with the results it describes.
 
 ## Integration: Harmony
 - Batch key: `biosample` (one sample per batch). Run on the 50-PC PCA of 2,000 HVGs (HVGs per biosample),
