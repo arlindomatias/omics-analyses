@@ -1,7 +1,9 @@
 # Omics analyses: effects of chemotherapy on the brain, the blood and the peripheral nerves
 
-Reproducible analyses of public datasets on the side effects of chemotherapy, from raw or deposited data to an HTML report. Most
-datasets are about chemotherapy-induced cognitive impairment ("chemobrain") in mice and rats.
+Reproducible analyses of public datasets on the side effects of chemotherapy.
+Most are about chemotherapy-induced cognitive impairment ("chemobrain") in mice and rats.
+
+## Structure
 
 | Folder | Data type | Projects |
 |---|---|---|
@@ -13,19 +15,17 @@ datasets are about chemotherapy-induced cognitive impairment ("chemobrain") in m
 | [`single-cell-rna-seq/`](single-cell-rna-seq) | 10x single-cell RNA-seq | GSE216146: hippocampus, cisplatin vs control (notebooks) |
 | [`scripts/`](scripts) | | Code shared by the projects, by role |
 
-The meta-analysis in `bulk-rna-seq/` uses only the bulk and pseudobulk RNA-seq projects. The other folders are separate analyses.
+The meta-analysis uses only the bulk and pseudobulk projects.
+
+Each project has `data/`, `results/`, `plots/`, `envs/`, `reports/`, a `Snakefile` and a `config.yaml`.
+The single-cell project is the exception: self-contained notebooks, with no pipeline.
 
 ## Reports
 
 | Project | Report |
 |---|---|
 | Bulk: raw reads, GSE295281 | [SRA to count table](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/raw_reads_processing/reports/report.html) |
-| Bulk: GSE295281 | [Differential expression and enrichment](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/bulk_rna_seq_tximport/reports/report.html) |
-| Bulk: GSE178812 | [Differential expression and enrichment](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE178812/reports/report.html) |
-| Bulk: GSE216146 | [Differential expression and enrichment](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE216146/reports/report.html) |
-| Bulk: GSE236404 | [Differential expression and enrichment](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE236404/reports/report.html) |
-| Bulk: GSE267844 | [Differential expression and enrichment](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE267844/reports/report.html) |
-| Bulk: GSE325554 | [Differential expression and enrichment](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE325554/reports/report.html) |
+| Bulk: differential expression and enrichment | [GSE295281](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/bulk_rna_seq_tximport/reports/report.html), [GSE178812](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE178812/reports/report.html), [GSE216146](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE216146/reports/report.html), [GSE236404](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE236404/reports/report.html), [GSE267844](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE267844/reports/report.html), [GSE325554](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/analysis_from_geo_data/GSE325554/reports/report.html) |
 | Bulk: meta-analysis | [Chemotherapy effects across datasets](https://arlindomatias.github.io/omics-analyses/bulk-rna-seq/meta_analysis/reports/report.html) |
 | Proteomics | [Hippocampal proteome, ACT vs sham](https://arlindomatias.github.io/omics-analyses/proteomics/reports/report.html) |
 | MicroRNA: GSE260661 | [Plasma microRNAs and neuropathy](https://arlindomatias.github.io/omics-analyses/micro-rna-seq/GSE260661/reports/report.html) |
@@ -33,13 +33,9 @@ The meta-analysis in `bulk-rna-seq/` uses only the bulk and pseudobulk RNA-seq p
 | Spatial: GSE325554 | [Spatial transcriptomics of the mouse brain](https://arlindomatias.github.io/omics-analyses/spatial-transcriptomics/GSE325554/reports/report.html) |
 | Single-cell: GSE216146 | [Cisplatin chemobrain at single-cell resolution](https://arlindomatias.github.io/omics-analyses/single-cell-rna-seq/single_cell_notebook/reports/report.html) |
 
-The single-cell results are described in the [project README](single-cell-rna-seq/single_cell_notebook/README.md).
+## Running
 
-## Layout and use
-
-Each project folder has `data/`, `results/` (tables), `plots/`, `envs/` (conda environments with exact locks) and `reports/`, plus its own
-`Snakefile` and `config.yaml`. The scripts are in [`scripts/`](scripts) and contain nothing specific to a dataset. The single-cell
-project is made of notebooks: it is self-contained, with its helper functions inside it and no pipeline.
+Requires Linux (x86-64), conda and Snakemake 9. Datasets and methods are in the README of each folder.
 
 ```bash
 git clone https://github.com/arlindomatias/omics-analyses.git
@@ -49,17 +45,12 @@ snakemake -n --use-conda               # dry-run
 snakemake --use-conda --cores 2
 ```
 
-Requirements: Linux (x86-64), conda and Snakemake 9. Details, datasets and methods are in the README of each folder.
-
 ## Audits
 
-Two parts of this repository were reviewed with [multiagent-audit](https://github.com/arlindomatias/multiagent-audit):
+Reviewed with [multiagent-audit](https://github.com/arlindomatias/multiagent-audit):
 [bulk RNA-seq](https://github.com/arlindomatias/multiagent-audit/blob/main/audits/omics-analyses/bulk-rna-seq/2026-12-14/README.md) and [proteomics](https://github.com/arlindomatias/multiagent-audit/blob/main/audits/omics-analyses/proteomics/2026-12-18/README.md).
 
 ## Data and license
 
-All datasets are public; please cite their original authors (see each README). Code and analysis outputs: [MIT](LICENSE) © 2026 Arlindo
-César Matias Pereira.
-
-This repository joins the former `bulk-rna-seq`, `proteomics`, `micro-rna-seq`, `microarray`, `spatial-transcriptomics` and
-`single-cell-rna-seq` repositories, with their history.
+All datasets are public; please cite their original authors.
+Code and analysis outputs: [MIT](LICENSE) © 2026 Arlindo César Matias Pereira.
