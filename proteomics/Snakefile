@@ -71,7 +71,7 @@ rule limma_analysis:
     log:
         "logs/limma_analysis.log",
     conda:
-        "envs/proteomics.yaml"
+        "../scripts/envs/bulk-de.yaml"
     shell:
         "Rscript {input.script} {input.config} > {log} 2>&1"
 
@@ -89,7 +89,7 @@ rule report:
         kegg_release=[KEGG_RELEASE] if RUN_KEGG else [],
         plots=expand(f"{PLOTS}/{{f}}.png", f=FIGURES),
         config=["config/config.yaml"],
-        envs=["envs/prepare.yaml", "envs/proteomics.yaml", "../scripts/envs/report.yaml"],
+        envs=["envs/prepare.yaml", "../scripts/envs/bulk-de.yaml", "../scripts/envs/report.yaml"],
         scripts=["../scripts/proteomics/report.py", "../scripts/html_report.py"],
         code=[f"../scripts/proteomics/{NAME}.R"],
     output:

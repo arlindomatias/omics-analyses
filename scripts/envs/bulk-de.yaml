@@ -1,4 +1,4 @@
-# Shared R environment: the bulk DE projects, their meta-analysis and the microarray project (DESeq2, limma, enrichment).
+# Shared R environment: bulk DE projects, their meta-analysis, microarray, miRNA and proteomics (DESeq2, limma, edgeR, enrichment).
 # Exact versions are in bulk-de.linux-64.pin.txt, which Snakemake uses on linux-64.
 name: bulk-de
 
@@ -29,9 +29,11 @@ dependencies:
   - r-igraph
   - r-ggtangle=0.1.4
   - r-statmod
+  - r-yaml
 
   # Bioconductor
   - bioconductor-limma
+  - bioconductor-edger
   - bioconductor-deseq2
   - bioconductor-enhancedvolcano
   - bioconductor-geoquery
@@ -40,6 +42,11 @@ dependencies:
   - bioconductor-clusterprofiler
   - bioconductor-dose
   - bioconductor-apeglm
+  - bioconductor-fgsea
+  - bioconductor-multimir
+  - bioconductor-annotationdbi
+  - bioconductor-go.db
+  - bioconductor-org.hs.eg.db
   - bioconductor-org.mm.eg.db
   - bioconductor-org.rn.eg.db
   - bioconductor-pathview

@@ -18,9 +18,8 @@ proteomics/
 ├── Snakefile                  # workflow: prepare -> limma_analysis -> report (target of rule all)
 ├── config/
 │   └── config.yaml            # title, groups + colors, paths, seed, filter/imputation, DE cutoffs, enrichment
-├── envs/                      # conda environments of this project; `report` is in ../scripts/envs/
+├── envs/                      # conda environments of this project; `bulk-de` (R) and `report` are in ../scripts/envs/
 │   ├── prepare.yaml           #   name: prepare  (python + xlsx2csv)
-│   ├── proteomics.yaml        #   name: proteomics (R + limma, fgsea, GO.db, org.Mm.eg.db, plots)
 │   └── <name>.linux-64.pin.txt  # exact versions (`conda list --explicit`) of each environment
 ├── data/                      # inputs and intermediate files
 │   ├── ijms-730741-SI.xlsx    #   raw supplementary file (never edit)

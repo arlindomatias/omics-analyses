@@ -22,7 +22,9 @@ Public analyses of the side effects of chemotherapy, one folder per data type. W
   It also runs `plots` of `meta_analysis` and `qc_plots` of `raw_reads_processing`. All tables and figures stayed byte-identical.
 - 2026-12-29: one R environment, `scripts/envs/bulk-de.yaml`, for the six bulk DE projects, `meta_analysis` and `microarray`.
   It replaced `rna-seq`, `deseq2`, `microarray` and `limma`. Their locks had the same versions, so no analysis was rerun.
-  `mirna` and `proteomics` stay separate: they use limma 3.68.5, `bulk-de` uses 3.66.0.
+- 2026-12-29: `mirna` and `proteomics` moved to `bulk-de` and their analyses were rerun (user decision).
+  limma went from 3.68.5 to 3.66.0, edgeR from 4.10.7 to 4.8.2. `bulk-de` gained only edgeR and multiMiR.
+  All proteomics tables stayed identical. The miRNA results changed slightly: see `micro-rna-seq/CLAUDE.md`.
 - 2026-12-29: all pipelines install their environments in `.snakemake/conda` of the repository root (`profiles/default/config.yaml` of each project).
   The folder path is part of the environment hash. If it changes, Snakemake schedules every analysis again.
   In that case, check with `snakemake -n` that this is the only reason, then run `snakemake --touch --use-conda --cores 1` once.

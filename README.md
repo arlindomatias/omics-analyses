@@ -19,7 +19,7 @@ The meta-analysis uses only the bulk and pseudobulk projects.
 
 Each project has `data/`, `results/`, `plots/`, `envs/`, `reports/`, a `Snakefile` and a `config.yaml`.
 The single-cell project is the exception: self-contained notebooks, with no pipeline.
-Shared environments are in [`scripts/envs/`](scripts/envs): `report` for every pipeline, `bulk-de` for the bulk and microarray projects.
+Shared environments are in [`scripts/envs/`](scripts/envs): `report` for every pipeline, `bulk-de` for the R analyses of the bulk, microarray, miRNA and proteomics projects.
 
 ## Reports
 

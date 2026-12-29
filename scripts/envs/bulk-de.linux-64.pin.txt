@@ -335,3 +335,5 @@ https://conda.anaconda.org/bioconda/noarch/bioconductor-enrichplot-1.30.5-r45hdf
 https://conda.anaconda.org/bioconda/noarch/bioconductor-clusterprofiler-4.18.4-r45hdfd78af_0.conda
 https://conda.anaconda.org/bioconda/noarch/bioconductor-reactomepa-1.54.0-r45hdfd78af_0.conda
 https://conda.anaconda.org/bioconda/noarch/bioconductor-org.rn.eg.db-3.22.0-r45hdfd78af_0.conda
+https://conda.anaconda.org/bioconda/linux-64/bioconductor-edger-4.8.2-r45h262fe30_1.conda
+https://conda.anaconda.org/bioconda/noarch/bioconductor-multimir-1.32.0-r45hdfd78af_0.conda

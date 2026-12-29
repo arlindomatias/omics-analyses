@@ -22,7 +22,7 @@ The data are **sequencing counts, not microarrays** (the folder was called `micr
 | `data/` | Inputs (GEO count files, curated `samples.tsv`), `colData.csv`, `counts.csv`, intermediate objects (`*.rds`) | Heavy files (go to `$DATA/<dataset>/`) |
 | `results/` | Final results as **tables only** (`.csv`/`.tsv`) | Plots, HTML, R objects |
 | `plots/` | All figures (`.png`) | Tables |
-| `envs/` | Conda env files (`envs/<name>.yaml` with `name: <name>`) + `<name>.linux-64.pin.txt` lock | |
+| `../scripts/envs/` | Shared conda environments `bulk-de` (R) and `report`, each with its lock | |
 | `reports/` | `report.html` (self-contained, start to end of the pipeline) and `sessionInfo.txt` | R Markdown sources |
 
 Extra folders: `logs/` (one log per rule), `cache/` (downloads: miRNA targets, KEGG). Paper PDFs are not kept: their key
@@ -116,6 +116,11 @@ snakemake --use-conda --cores 2
 - Target enrichment: TarBase dropped (Claude's decision 2026-11-21, not yet confirmed by the user: 409 k CLIP pairs, 17.5 k genes =
   the genome). With miRTarBase strong + miRecords: universe 10,078 genes; 463 targets of the 3 exploratory
   miRNAs (miR-146a-5p alone 233) → 74 GO BP, 48 KEGG (TLR, NF-κB, cytokine signalling): mostly miR-146a biology.
+- **Rerun on 2026-12-29 with the shared `bulk-de` environment** (edgeR 4.10.7 to 4.8.2). These numbers replace the ones above.
+  Paired: min FDR 0.137; exploratory p < 0.01: miR-146a-5p, miR-6836-3p. miR-3960 went from p 0.0078 to 0.0120 and left the list.
+  Unpaired: let-7a-3p FDR 0.028; miR-6836-3p went from p 0.0077 to 0.0113 and left the list. cipn_worsening: min FDR 0.91.
+  Targets: 420 genes, 77 GO BP, 50 KEGG. The top pathways are the same. log2FC correlation old vs new: at least 0.997.
+  The cached multiMiR targets and KEGG tables were kept, so only the package versions changed.
 - **DE criterion: unadjusted p < 0.01 in every model** (user decision 2026-11-21, `de.criterion: pvalue`),
-  because nothing passes FDR in the paired model. Unpaired then lists let-7a-3p (FDR 0.02) and miR-6836-3p.
+  because nothing passes FDR in the paired model. Unpaired then listed let-7a-3p (FDR 0.02) and miR-6836-3p; since 2026-12-29 only let-7a-3p.
 - First commit 2026-11-21 in this repository (local; no GitHub remote yet).
