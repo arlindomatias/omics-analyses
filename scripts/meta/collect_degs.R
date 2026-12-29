@@ -126,6 +126,6 @@ all_degs <- all_degs %>%
   arrange(desc(n_datasets), toupper(coalesce(key_symbol, SYMBOL)), dataset)
 
 write_csv(all_degs, snakemake@output$table, na = "")
-writeLines(capture.output(sessionInfo()), snakemake@output$session)
+writeLines(gsub(path.expand("~"), "~", capture.output(sessionInfo()), fixed = TRUE), snakemake@output$session)   # no personal paths
 message("Rows: ", nrow(all_degs), "; without key: ", sum(is.na(all_degs$key)),
         "; genes DEG in more than one dataset: ", n_distinct(all_degs$key[all_degs$n_datasets > 1]))

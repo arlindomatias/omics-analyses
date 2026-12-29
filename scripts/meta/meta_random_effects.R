@@ -214,7 +214,7 @@ res <- res %>%
   select(-.p_prim)
 
 write_csv(res, snakemake@output$table, na = "")
-writeLines(capture.output(sessionInfo()), snakemake@output$session)
+writeLines(gsub(path.expand("~"), "~", capture.output(sessionInfo()), fixed = TRUE), snakemake@output$session)   # no personal paths
 
 
 md <- res[res$meta_deg, ]

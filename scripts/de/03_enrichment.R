@@ -373,4 +373,4 @@ if (length(hits) >= 2) {
   for (p in c(out$edges, out$nodes, out$string)) write_empty(p, "STRING results")
 }
 
-writeLines(capture.output(sessionInfo()), out$session)
+writeLines(gsub(path.expand("~"), "~", capture.output(sessionInfo()), fixed = TRUE), out$session)   # no personal paths

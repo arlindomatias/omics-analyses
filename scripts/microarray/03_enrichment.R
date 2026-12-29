@@ -220,5 +220,5 @@ if (length(hits) >= 2) {
   placeholder_plot(out$string_plot, "Fewer than 2 DE genes mapped to STRING")
 }
 
-writeLines(capture.output(sessionInfo()), out$session)
+writeLines(gsub(path.expand("~"), "~", capture.output(sessionInfo()), fixed = TRUE), out$session)   # no personal paths
 message("Done")
