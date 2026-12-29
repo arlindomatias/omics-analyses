@@ -19,6 +19,7 @@ The meta-analysis uses only the bulk and pseudobulk projects.
 
 Each project has `data/`, `results/`, `plots/`, `envs/`, `reports/`, a `Snakefile` and a `config.yaml`.
 The single-cell project is the exception: self-contained notebooks, with no pipeline.
+The report environment is shared: [`scripts/envs/report.yaml`](scripts/envs/report.yaml).
 
 ## Reports
 

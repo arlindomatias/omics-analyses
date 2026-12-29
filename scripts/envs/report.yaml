@@ -1,4 +1,4 @@
-# Figures and HTML report (Python only, no R).
+# Shared environment of every project: figures and HTML report (Python only, no R).
 name: report
 channels:
   - conda-forge

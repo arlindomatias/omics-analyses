@@ -89,7 +89,7 @@ rule report:
         kegg_release=[KEGG_RELEASE] if RUN_KEGG else [],
         plots=expand(f"{PLOTS}/{{f}}.png", f=FIGURES),
         config=["config/config.yaml"],
-        envs=["envs/prepare.yaml", "envs/limma.yaml", "envs/report.yaml"],
+        envs=["envs/prepare.yaml", "envs/limma.yaml", "../scripts/envs/report.yaml"],
         scripts=["../scripts/proteomics/report.py", "../scripts/html_report.py"],
         code=[f"../scripts/proteomics/{NAME}.R"],
     output:
@@ -144,6 +144,6 @@ The values are raw iBAQ intensities per sample. 0 means the protein was not quan
     log:
         "logs/report.log",
     conda:
-        "envs/report.yaml"
+        "../scripts/envs/report.yaml"
     script:
         "../scripts/proteomics/report.py"

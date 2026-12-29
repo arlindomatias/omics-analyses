@@ -10,13 +10,13 @@
 #   snakemake -n --use-conda               # dry-run
 #   snakemake --use-conda --cores 4
 #
-# Environments: envs/spatial.yaml (pinned by envs/spatial.linux-64.pin.txt) and envs/report.yaml.
+# Environments: envs/spatial.yaml (pinned by envs/spatial.linux-64.pin.txt) and ../../scripts/envs/report.yaml.
 # ============================================================
 
 configfile: "config.yaml"
 
 ENV = "envs/spatial.yaml"
-ENV_REPORT = "envs/report.yaml"
+ENV_REPORT = "../../scripts/envs/report.yaml"
 S = "../../scripts/visium"
 
 
@@ -225,7 +225,7 @@ rule report:
                            rules.spatial_de, rules.enrichment) for f in r.output if f.endswith(".png")],
         session=rules.session_info.output[0],
         config=["config.yaml"],
-        envs=["envs/spatial.yaml", "envs/report.yaml"],
+        envs=["envs/spatial.yaml", "../../scripts/envs/report.yaml"],
         scripts=[f"{S}/report.py", "../../scripts/html_report.py"],
         code=[f"{S}/{f}" for f in ("02_qc.py", "03_cluster.py", "04_spatial_stats.py", "05_signatures.py",
                                    "06_spatial_de.py", "07_niches_hotspots.py", "08_enrichment.py")],

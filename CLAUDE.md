@@ -18,6 +18,12 @@ Public analyses of the side effects of chemotherapy, one folder per data type. W
 - Audits are in `~/github/multiagent-audit/audits/omics-analyses/`.
 - Run one project at a time with `--cores 1` (RAM).
 - 2026-12-18: locks added for the `report` environment of micro-rna-seq, microarray and spatial (exported from the installed environments).
+- 2026-12-29: one `report` environment for the 12 pipelines, `scripts/envs/report.yaml` with its lock. It replaced the 12 copies in `envs/`.
+  It also runs `plots` of `meta_analysis` and `qc_plots` of `raw_reads_processing`. All tables and figures stayed byte-identical.
+- 2026-12-29: all pipelines install their environments in `.snakemake/conda` of the repository root (`profiles/default/config.yaml` of each project).
+  The folder path is part of the environment hash. If it changes, Snakemake schedules every analysis again.
+  In that case, check with `snakemake -n` that this is the only reason, then run `snakemake --touch --use-conda --cores 1` once.
+  Touch the projects one at a time and `meta_analysis` last, because it reads the results of the others.
 
 ## Migration to `omics-analyses` (finished on 2026-12-18)
 

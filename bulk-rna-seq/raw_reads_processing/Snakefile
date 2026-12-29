@@ -278,7 +278,7 @@ rule qc_plots:
     params:
         fastqc_dir=f"{D}/qc/fastqc",
     conda:
-        "envs/report.yaml"
+        "../../scripts/envs/report.yaml"
     log:
         "logs/qc_plots/qc_plots.log",
     shell:
@@ -315,7 +315,7 @@ rule report:
         reads_plot="plots/qc_reads_mapping.png",
         plots=expand("plots/{name}.png", name=QC_PLOTS),
         multiqc="reports/multiqc_report.html",
-        envs=["envs/qc.yaml", "envs/report.yaml", "envs/salmon.yaml", "envs/sratools.yaml", "envs/tximport.yaml"],
+        envs=["envs/qc.yaml", "../../scripts/envs/report.yaml", "envs/salmon.yaml", "envs/sratools.yaml", "envs/tximport.yaml"],
         config="config.yaml",
         session="reports/sessionInfo.txt",
         scripts=["../../scripts/html_report.py"],
@@ -324,7 +324,7 @@ rule report:
     output:
         html="reports/report.html",
     conda:
-        "envs/report.yaml"
+        "../../scripts/envs/report.yaml"
     log:
         "logs/report/report.log",
     script:

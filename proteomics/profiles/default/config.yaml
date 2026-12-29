@@ -1,0 +1,3 @@
+# Conda environments are shared by all projects of the repository.
+# Keep $PWD: Snakemake would resolve a bare relative path from this folder.
+conda-prefix: $PWD/../.snakemake/conda
