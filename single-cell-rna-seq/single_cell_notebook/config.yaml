@@ -4,7 +4,7 @@
 # environment variables such as ${DATA} are expanded.
 
 paths:
-  data_dir: ${DATA}                                # raw GEO files (read-only)
+  data_dir: ${DATA}/GSE216146                      # raw GEO files (read-only)
   # Analysis input: GEO counts files (inside data_dir).
   counts_mtx: GSE216146_expression_matrix.mtx.gz   # cells x genes, integer UMI counts
   genes_tsv: GSE216146_genes.tsv.gz                # row order = mtx columns

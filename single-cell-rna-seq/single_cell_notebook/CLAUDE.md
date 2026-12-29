@@ -54,7 +54,7 @@ Snakemake workflow. Do not create a Snakefile or batch runners; the notebooks ar
   imported by the notebooks; do not copy the same function into several notebooks.
 
 ## Data
-- Inputs live outside the repo in `$DATA` (`/path/to/datasets`), all downloaded from GEO on 2025-08-16.
+- Inputs live outside the repo in `$DATA/GSE216146/` (`$DATA` = `/path/to/datasets`), all downloaded from GEO on 2025-08-16.
   Never copy them into the repo.
 - **Analysis input = the counts files** (user decision 2026-11-13):
   - `GSE216146_expression_matrix.mtx.gz` (122 MB): MatrixMarket `unsigned-integer`, **cells x genes**
@@ -116,12 +116,15 @@ Snakemake workflow. Do not create a Snakefile or batch runners; the notebooks ar
 - Never modify or delete files in `$DATA`.
 
 ## Environment
-- **Neither env exists on this computer since at least 2026-12-18** (kernels are still registered): the user recreates them when needed (decision 2026-12-18): do not create them or propose it.
+- Both envs were recreated on 2026-12-29 at the user's request. The registered kernels work again.
+- `pynndescent=0.7.0` is pinned: 0.8.2 builds another kNN graph. Leiden then gives 15 clusters instead of 16 at resolution 0.5, and 03 stops at its cluster check.
 - `envs/single-cell.yaml` -> conda env `single-cell` (scanpy 1.12.5, harmonypy, leidenalg, celltypist,
   pydeseq2, decoupler-py, gseapy, ipykernel). Jupyter Lab itself runs from `base`; the `single-cell` env is
   registered as a Jupyter kernel (`python -m ipykernel install --user --name single-cell`).
 - `envs/velocity.yaml`: separate env + kernel `velocity`, used only by `10_velocity` (see Pseudotime section).
 - Add new packages to `envs/single-cell.yaml` and update the env with `conda env update -f envs/single-cell.yaml`.
+- **Always update the locks when an env changes** (user decision 2026-12-29), without asking. Files: `envs/<name>.linux-64.pin.txt`, from `conda list -n <name> --explicit --md5`.
+  That format leaves out pip packages. Those of `single-cell` are in `envs/single-cell.pip.pin.txt`.
 - `umap-learn<0.6` is pinned: 0.6.0 raises a numba `TypingError` in `sc.pp.neighbors` with scanpy 1.12.5.
 - Machine: 8 cores, 15 GB RAM. Load the sparse mtx and subset samples immediately. Avoid dense copies of `X`.
 
@@ -133,7 +136,7 @@ Snakemake workflow. Do not create a Snakefile or batch runners; the notebooks ar
 - `results/`: tables, tracked; `de/`, `enrichment/`, `communication/` inside it
 - `plots/`: all figures, tracked; the README links to them
 - `reports/`: `report.html`, tracked (see Report)
-- `envs/`: `single-cell.yaml`, `velocity.yaml`; `cache/gene_sets/`: Enrichr libraries (git-ignored)
+- `envs/`: `single-cell.yaml`, `velocity.yaml` and their locks; `cache/gene_sets/`: Enrichr libraries (git-ignored)
 
 ## Standardization (2026-12-18)
 - Moved: `results/*.h5ad` -> `data/`, `results/tables/` -> `results/`, `results/plots/` -> `plots/`, `results/gene_sets/` -> `cache/`,
@@ -142,7 +145,10 @@ Snakemake workflow. Do not create a Snakefile or batch runners; the notebooks ar
 - Config: `objects_dir` and `cache_dir` added; `tables_dir`, `figures_dir` and `readme_figures` removed. Saved outputs were not touched, so
   01 and 07 still print the old paths.
 - Backup: `~/backup-single-cell-2026-12-18/` (bundle, untracked files, checksums, table of moves).
-- **On hold (user decision 2026-12-18), only when the user asks:** recreate the two envs, write their locks, run the 10 notebooks and compare the tables with the tracked ones.
+- Done on 2026-12-29: the 10 notebooks ran in a temporary copy with the new envs. The clusters, the significant genes and the pathways with FDR < 0.05 match the tracked tables.
+  Numeric differences remain in 05, 06, 08 and 10. In 05 the largest are in Mural/Fibroblast, which has no significant genes: `lfcSE` up to 1.2.
+  In 06, FDR values change by up to 0.28, but none crosses 0.05. The tracked outputs were not replaced.
+- Locks written on 2026-12-29. Rebuilding both envs from them gave the same packages.
   02, 03, 05, 06 and 10 have no saved outputs.
 
 ## Report (2026-12-22)

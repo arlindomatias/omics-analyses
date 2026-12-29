@@ -129,7 +129,12 @@ python -m ipykernel install --user --name single-cell
 conda env create -f envs/velocity.yaml
 conda activate velocity && python -m ipykernel install --user --name velocity
 
-export DATA=/path/to/geo/files
+# or rebuild the exact environments from the locks (linux-64), instead of the two `conda env create` lines
+conda create -n single-cell --file envs/single-cell.linux-64.pin.txt
+conda run -n single-cell pip install --no-deps -r envs/single-cell.pip.pin.txt
+conda create -n velocity --file envs/velocity.linux-64.pin.txt
+
+export DATA=/path/to/datasets   # the GEO files are in $DATA/GSE216146/
 jupyter lab   # run the notebooks in order, from this folder
 ```
 

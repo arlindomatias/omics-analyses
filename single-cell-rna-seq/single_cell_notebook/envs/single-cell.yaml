@@ -10,6 +10,7 @@ dependencies:
   - anndata
   - harmonypy
   - umap-learn<0.6   # 0.6.0 rejects the non-contiguous kNN arrays scanpy 1.12 passes (TypingError in neighbors)
+  - pynndescent=0.7.0   # 0.8 builds another kNN graph: 15 clusters instead of 16 at resolution 0.5, and 03 stops
   - python-igraph
   - leidenalg
   - celltypist
