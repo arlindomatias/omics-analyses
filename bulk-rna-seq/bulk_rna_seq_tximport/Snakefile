@@ -14,7 +14,7 @@ def settings(*keys):
     (the scripts read snakemake@config, which Snakemake does not track)."""
     return {k: config.get(k) for k in keys}
 
-ENV = "envs/deseq2.yaml"
+ENV = "../../scripts/envs/bulk-de.yaml"
 
 
 rule all:
@@ -241,7 +241,7 @@ rule report:
         sensitivity=rules.robustness.output.sensitivity,
         sensitivity_camera=rules.robustness.output.sensitivity_camera,
         config=["config.yaml"],
-        envs=["envs/deseq2.yaml", "../../scripts/envs/report.yaml"],
+        envs=["../../scripts/envs/bulk-de.yaml", "../../scripts/envs/report.yaml"],
         scripts=["../../scripts/de/report.py", "../../scripts/html_report.py", "../../scripts/annotation_snapshots.py"],
         code=["../../scripts/de/02_differential_expression_and_qc.R", "../../scripts/de/03_enrichment.R", "../../scripts/de/04_sample_qc.R", "../../scripts/de/05_robustness.R", "../../scripts/de/06_summary_panel.R"],
     output:

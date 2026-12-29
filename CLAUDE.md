@@ -20,10 +20,14 @@ Public analyses of the side effects of chemotherapy, one folder per data type. W
 - 2026-12-18: locks added for the `report` environment of micro-rna-seq, microarray and spatial (exported from the installed environments).
 - 2026-12-29: one `report` environment for the 12 pipelines, `scripts/envs/report.yaml` with its lock. It replaced the 12 copies in `envs/`.
   It also runs `plots` of `meta_analysis` and `qc_plots` of `raw_reads_processing`. All tables and figures stayed byte-identical.
+- 2026-12-29: one R environment, `scripts/envs/bulk-de.yaml`, for the six bulk DE projects, `meta_analysis` and `microarray`.
+  It replaced `rna-seq`, `deseq2`, `microarray` and `limma`. Their locks had the same versions, so no analysis was rerun.
+  `mirna` and `proteomics` stay separate: they use limma 3.68.5, `bulk-de` uses 3.66.0.
 - 2026-12-29: all pipelines install their environments in `.snakemake/conda` of the repository root (`profiles/default/config.yaml` of each project).
   The folder path is part of the environment hash. If it changes, Snakemake schedules every analysis again.
   In that case, check with `snakemake -n` that this is the only reason, then run `snakemake --touch --use-conda --cores 1` once.
   Touch the projects one at a time and `meta_analysis` last, because it reads the results of the others.
+  Reports take the STRING date from `logs/enrichment.log`, because `--touch` changes the date of the results.
 
 ## Migration to `omics-analyses` (finished on 2026-12-18)
 

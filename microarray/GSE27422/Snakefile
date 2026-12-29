@@ -11,13 +11,13 @@
 #   snakemake -n --use-conda               # dry-run
 #   snakemake --use-conda --cores 2
 #
-# R environment `microarray` (envs/microarray.yaml, pinned by envs/microarray.linux-64.pin.txt);
-# report: ../../scripts/envs/report.yaml. kegg_annotation and enrichment need internet (KEGG REST, STRING, pathview).
+# Environments are shared: ../../scripts/envs/bulk-de.yaml (R) and report.yaml (report), each with its lock.
+# kegg_annotation and enrichment need internet (KEGG REST, STRING, pathview).
 # ============================================================
 
 configfile: "config.yaml"
 
-ENV = "envs/microarray.yaml"
+ENV = "../../scripts/envs/bulk-de.yaml"
 ENV_REPORT = "../../scripts/envs/report.yaml"
 S = "../../scripts/microarray"
 KEGG_ORG = config["enrichment"]["organism_kegg"]
@@ -167,7 +167,7 @@ rule report:
         nodes=rules.enrichment.output.nodes,
         session=rules.enrichment.output.session,
         config=["config.yaml"],
-        envs=["envs/microarray.yaml", "../../scripts/envs/report.yaml"],
+        envs=["../../scripts/envs/bulk-de.yaml", "../../scripts/envs/report.yaml"],
         scripts=[f"{S}/report.py", "../../scripts/html_report.py"],
         code=[f"{S}/02_differential_expression.R", f"{S}/03_enrichment.R"],
     output:

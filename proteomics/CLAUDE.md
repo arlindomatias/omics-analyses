@@ -7,7 +7,7 @@ Repository `arlindomatias/proteomics` (public; local clone `~/github/proteomics`
 analysis of public label-free proteomics datasets (mouse). It started as a folder of the private repository
 (history kept; that folder no longer exists) and follows the conventions of `~/github/bulk-rna-seq`. There is **one self-contained R script per dataset**, which can be run interactively section by section; a
 Snakemake workflow chains the steps (`prepare` and `kegg_annotation` -> `limma_analysis` -> `report`) with parameters in `config/config.yaml`
-and conda environments in `env/`.
+and conda environments in `envs/`.
 
 ## Layout
 
@@ -18,10 +18,9 @@ proteomics/
 ├── Snakefile                  # workflow: prepare -> limma_analysis -> report (target of rule all)
 ├── config/
 │   └── config.yaml            # title, groups + colors, paths, seed, filter/imputation, DE cutoffs, enrichment
-├── env/                       # conda environments, one per rule (--use-conda)
+├── envs/                      # conda environments of this project; `report` is in ../scripts/envs/
 │   ├── prepare.yaml           #   name: prepare  (python + xlsx2csv)
-│   ├── limma.yaml             #   name: limma    (R + limma, fgsea, GO.db, org.Mm.eg.db, plots)
-│   ├── report.yaml            #   name: report   (python + pandas + markdown)
+│   ├── proteomics.yaml        #   name: proteomics (R + limma, fgsea, GO.db, org.Mm.eg.db, plots)
 │   └── <name>.linux-64.pin.txt  # exact versions (`conda list --explicit`) of each environment
 ├── data/                      # inputs and intermediate files
 │   ├── ijms-730741-SI.xlsx    #   raw supplementary file (never edit)
@@ -55,9 +54,9 @@ snakemake -n                                                # dry run
 - When a script gains a new always-produced output, add it to `TABLES`/`FIGURES` in the `Snakefile`.
   `heatmap_DE` is written only with two or more called proteins, so it is not declared; the R script deletes the one of an
   earlier run when it starts.
-- **Environments:** `env/<name>.yaml` contains `name: <name>`. New dependencies go into the matching YAML
+- **Environments:** `envs/<name>.yaml` contains `name: <name>`. New dependencies go into the matching YAML
   (declare every package the script loads), then
-  regenerate the pin: `conda list --explicit -p .snakemake/conda/<hash>_ > env/<name>.linux-64.pin.txt`.
+  regenerate the pin: `conda list --explicit -p ../.snakemake/conda/<hash>_ > envs/<name>.linux-64.pin.txt`.
 
 ## Report (same model as bulk-rna-seq)
 

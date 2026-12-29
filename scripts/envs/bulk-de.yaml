@@ -1,6 +1,6 @@
-# Same pinned package set as ../GSE178812/envs/rna-seq.yaml plus limma (explicit) and org.Rn.eg.db (rat).
-# DESeq2/apeglm/GEOquery are not used here but are kept so the pins stay identical to rna-seq.
-name: limma
+# Shared R environment: the bulk DE projects, their meta-analysis and the microarray project (DESeq2, limma, enrichment).
+# Exact versions are in bulk-de.linux-64.pin.txt, which Snakemake uses on linux-64.
+name: bulk-de
 
 channels:
   - conda-forge
@@ -28,7 +28,8 @@ dependencies:
   - r-patchwork
   - r-igraph
   - r-ggtangle=0.1.4
-  
+  - r-statmod
+
   # Bioconductor
   - bioconductor-limma
   - bioconductor-deseq2
@@ -44,6 +45,3 @@ dependencies:
   - bioconductor-pathview
   - bioconductor-reactomepa
   - bioconductor-summarizedexperiment
-
-  # Check that the package is available in the channels
-  - r-ggtangle

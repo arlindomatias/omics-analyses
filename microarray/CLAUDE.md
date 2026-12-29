@@ -31,7 +31,7 @@ Rules inherited from bulk-rna-seq: dataset values only in `config.yaml`; scripts
 reports end with `Report.appendix()` and compute every number from the tables; `*.rds`, `logs/`,
 `cache/`, `.snakemake/`, `*.tar`, `*.gpr*` are git-ignored; all text in files in English.
 
-Env `microarray` = the bulk-rna-seq `rna-seq` pin (GSE178812) renamed; it already has limma, statmod,
+Env: the shared `scripts/envs/bulk-de.yaml` (since 2026-12-29); it has limma, statmod,
 clusterProfiler, STRINGdb, pathview, org.Mm.eg.db.
 
 ## Running

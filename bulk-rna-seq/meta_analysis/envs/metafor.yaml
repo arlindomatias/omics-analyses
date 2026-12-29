@@ -1,4 +1,4 @@
-# Random-effects meta-analysis per gene (metafor). Same R version as envs/limma.yaml.
+# Random-effects meta-analysis per gene (metafor). Same R version as scripts/envs/bulk-de.yaml.
 name: metafor
 
 channels:

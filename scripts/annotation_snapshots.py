@@ -27,7 +27,8 @@ def _pkg_version(session_files, pkg):
             m = re.search(rf"\b{re.escape(pkg)}_([0-9][0-9.]*)", open(f, encoding="utf-8").read())
             if m:
                 return m.group(1)
-    for pin in glob.glob("envs/*.linux-64.pin.txt"):
+    shared = os.path.join(os.path.dirname(os.path.abspath(__file__)), "envs")
+    for pin in glob.glob("envs/*.linux-64.pin.txt") + glob.glob(f"{shared}/*.linux-64.pin.txt"):
         m = re.search(rf"[/-]{re.escape(pkg.lower())}-([0-9][0-9.]*)-", open(pin, encoding="utf-8").read())
         if m:
             return m.group(1) + " (from the conda pin)"
@@ -41,12 +42,15 @@ def de_snapshots(cfg, session_files):
     cache = e.get("string_cache", "cache/").rstrip("/")
     sp, ver = e.get("string_species", 10090), e.get("string_version", "12.0")
     links = f"{cache}/{sp}.protein.links.v{ver}.txt.gz"
+    # The log keeps the run date; `snakemake --touch` changes the date of the results.
+    string_log = "logs/enrichment.log"
+    string_run = _mtime(string_log if os.path.exists(string_log) else "results/enrichment_STRING_full.csv")
     rows = [
         ("KEGG gene-pathway tables", f"downloaded {_first_line_date('logs/kegg_annotation.log', f'{cache}/kegg/{org}_link_pathway.tsv')}",
          f"`{cache}/kegg/{org}_*_pathway.tsv` (KEGG REST, live release of that date)"),
         (e.get("orgdb", "OrgDb"), f"version {_pkg_version(session_files, e.get('orgdb', ''))}", "GO terms, ID mapping, aliases (conda pin)"),
         ("STRING", f"v{ver}, taxon {sp}, score >= {e.get('string_score', 700)}",
-         f"flat files cached {_mtime(links)}; enrichment and network image requested live ({_mtime('results/enrichment_STRING_full.csv')})"),
+         f"flat files cached {_mtime(links)}; enrichment and network image requested live ({string_run})"),
     ]
     return pd.DataFrame(rows, columns=["resource", "version / date", "notes"])
 

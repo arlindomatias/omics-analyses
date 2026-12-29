@@ -1,5 +1,5 @@
 # Differential abundance, diagnostics, gene set tests and plots (scripts/proteomics/*.R)
-name: limma
+name: proteomics
 channels:
   - conda-forge
   - bioconda
