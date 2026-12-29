@@ -105,4 +105,4 @@ if (nrow(top_terms)) {
 }
 # </figure>
 
-writeLines(capture.output(sessionInfo()), out$session)
+writeLines(gsub(path.expand("~"), "~", capture.output(sessionInfo()), fixed = TRUE), out$session)   # no personal paths
